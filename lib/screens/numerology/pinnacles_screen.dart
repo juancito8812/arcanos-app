@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import 'package:arcanos_mayores/data/pinnacles_data.dart';
 import 'package:arcanos_mayores/services/database_service.dart';
+import 'package:arcanos_mayores/services/pdf_export_service.dart';
 import 'package:arcanos_mayores/services/pinnacles.dart';
 import 'package:arcanos_mayores/theme.dart';
 
@@ -18,6 +19,7 @@ class PinnaclesScreen extends StatefulWidget {
 
 class _PinnaclesScreenState extends State<PinnaclesScreen> {
   DateTime? _fecha;
+  String? _nombre;
 
   @override
   void initState() {
@@ -31,8 +33,25 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
     setState(() {
       if (perfiles.isNotEmpty) {
         _fecha = DateTime.parse(perfiles.first['fechaNacimiento'] as String);
+        _nombre = perfiles.first['nombre'] as String?;
       }
     });
+  }
+
+  Future<void> _exportarPdf() async {
+    if (_fecha == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await PdfExportService.sharePinnaclesPdf(
+        cuadro: _cuadro,
+        nombre: _nombre,
+        fechaConsulta: DateTime.now(),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('No se pudo generar el PDF: $e')),
+      );
+    }
   }
 
   Future<void> _elegirFecha() async {
@@ -92,6 +111,12 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                     esPositivo: false,
                   ),
                   const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: _exportarPdf,
+                    icon: const Icon(Icons.picture_as_pdf),
+                    label: const Text('Exportar PDF (2 páginas)'),
+                  ),
+                  const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: _elegirFecha,
                     icon: const Icon(Icons.event),
