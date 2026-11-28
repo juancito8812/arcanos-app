@@ -12,11 +12,14 @@ void main() {
       nombre: 'Juancito Perez',
       fechaConsulta: DateTime(2026, 11, 28),
     );
-    final f = File('/home/debianserver/.hermes/cache/scratch/pinaculos_18071984.pdf');
+    // Se escribe en el temporal del sistema: en CI esa ruta existe, una ruta
+    // absoluta del homelab no.
+    final f = File('${Directory.systemTemp.path}/pinaculos_18071984.pdf');
     await f.writeAsBytes(pdf.bytes);
     // ignore: avoid_print
-    print('paginas=${pdf.paginas} escala=${pdf.escala} bytes=${pdf.bytes.length}');
+    print('paginas=${pdf.paginas} escala=${pdf.escala} bytes=${pdf.bytes.length} -> ${f.path}');
     expect(pdf.paginas, 2);
     expect(pdf.bytes.length, greaterThan(8000));
+    expect(f.lengthSync(), pdf.bytes.length);
   });
 }
