@@ -3,7 +3,7 @@ import 'screens/home_screen.dart';
 import 'screens/library/arcana_library_screen.dart';
 import 'screens/settings/settings_screen.dart';
 import 'screens/numerology/destiny_matrix_screen.dart';
-import 'screens/numerology/personal_numbers_screen.dart';
+import 'screens/numerology/numerology_hub_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -15,7 +15,7 @@ class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
   final List<Widget> _screens = const [
     HomeScreen(),
-    PersonalNumbersScreen(),
+    NumerologyHubScreen(),
     DestinyMatrixScreen(),
     ArcanaLibraryScreen(),
     SettingsScreen(),
