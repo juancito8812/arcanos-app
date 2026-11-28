@@ -19,6 +19,9 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          # Fijado: el wrapper de Gradle es 8.11.1 y Flutter >= 3.3x exige Gradle 9.x.
+          # Misma versión que release-automatic.yml para que CI y release coincidan.
+          flutter-version: '3.29.2'
           channel: stable
           cache: true
 
