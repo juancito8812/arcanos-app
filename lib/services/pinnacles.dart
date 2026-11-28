@@ -1,54 +1,95 @@
-import 'package:arcanos_mayores/services/personal_numbers.dart';
+/// Pináculos: cuadro de 15 posiciones (A–O) calculado con la fecha de
+/// nacimiento, según el método de Numerana 777 (Ana Dorotea).
+///
+/// Reglas del método:
+/// 1. Día, mes y año se reducen **por separado** (sumando sus dígitos).
+/// 2. En la mitad de arriba (+) los maestros **11, 22 y 33 se conservan**.
+/// 3. En la mitad de abajo (−) se resta la **base** del maestro (11→2,
+///    22→4, 33→6) y todo se reduce a un dígito; el **0** significa «todos
+///    los retos a la vez».
+///
+/// Estructura (verificada con los ejemplos del vídeo):
+/// ```
+///            H          J
+///            G
+///            I
+///          E   F
+///      A   B   C   D
+///        K   L
+///          O
+///          M
+///          N
+/// ```
+class PosicionPinaculo {
+  /// Letra de la posición: A..O.
+  final String letra;
 
-/// Un pináculo (ciclo de vida) calculado desde la fecha de nacimiento.
-class Pinaculo {
-  /// Posición 1..4
-  final int ciclo;
+  /// Qué es esa posición, en palabras: «Mes», «Día + año», «Intuición»…
+  final String titulo;
 
-  /// Número del pináculo, 1..9
+  /// Número que va en el círculo (1–9, 11, 22, 33; 0 solo en retos).
   final int numero;
 
-  /// Edad de inicio del ciclo (años cumplidos).
-  final int edadInicio;
-
-  /// Edad en la que termina el ciclo. `null` = dura el resto de la vida.
-  final int? edadFin;
-
-  /// Cómo salió el número, para mostrarlo: "5 + 1 = 6".
+  /// Cómo salió, para mostrarlo: «7 + 9 = 16 → 7».
   final String desglose;
 
-  const Pinaculo({
-    required this.ciclo,
+  const PosicionPinaculo({
+    required this.letra,
+    required this.titulo,
     required this.numero,
-    required this.edadInicio,
-    required this.edadFin,
     required this.desglose,
   });
 
-  /// "0 a 32 años" · "51 años en adelante"
-  String get rangoEdades =>
-      edadFin == null ? '$edadInicio años en adelante' : '$edadInicio a $edadFin años';
+  bool get esMaestro => numero == 11 || numero == 22 || numero == 33;
 
-  bool get esUltimo => edadFin == null;
+  bool get esCero => numero == 0;
+
+  /// «11 (maestro) · 2» o «7».
+  String get etiquetaNumero => esMaestro ? '$numero (maestro)' : '$numero';
 }
 
-/// Pináculos (ciclos de vida) y retos, método clásico sobre la fecha de
-/// nacimiento, con la misma reducción del módulo Números Personales:
-/// **todo llega a un dígito** (11→2, 22→4), nunca se conservan maestros.
-///
-/// Cálculo:
-/// 1er pináculo = día + mes
-/// 2do pináculo = día + año
-/// 3er pináculo = 1ro + 2do
-/// 4to pináculo = mes + año
-///
-/// Edades: el primer ciclo cierra a los `36 − Número de Vida` años y cada
-/// ciclo siguiente dura 9 años; el cuarto va hasta el final de la vida.
-///
-/// Retos: |día − mes|, |día − año|, |1ro − 2do|, |mes − año|.
+/// El cuadro completo de un nacimiento.
+class CuadroPinaculo {
+  /// Fecha usada para el cálculo.
+  final DateTime fecha;
+
+  /// A, B, C, D — la línea base.
+  final List<PosicionPinaculo> base;
+
+  /// E, F, G, H, I, J — mitad positiva (el «ángel»).
+  final List<PosicionPinaculo> positivo;
+
+  /// K, L, M, N, O — mitad negativa (la «voz del miedo»).
+  final List<PosicionPinaculo> negativo;
+
+  const CuadroPinaculo({
+    required this.fecha,
+    required this.base,
+    required this.positivo,
+    required this.negativo,
+  });
+
+  List<PosicionPinaculo> get todas => [...base, ...positivo, ...negativo];
+
+  PosicionPinaculo porLetra(String letra) =>
+      todas.firstWhere((p) => p.letra == letra);
+
+  /// Intuición (posición I).
+  int get intuicion => porLetra('I').numero;
+
+  /// Misión (posición J = D + H).
+  int get mision => porLetra('J').numero;
+
+  /// Los cinco retos, en orden K..O.
+  List<int> get retos => negativo.map((p) => p.numero).toList();
+}
+
 class Pinaculos {
-  static int _digits(int n) {
+  Pinaculos._();
+
+  static int sumarDigitos(int n) {
     var s = 0;
+    n = n.abs();
     while (n > 0) {
       s += n % 10;
       n ~/= 10;
@@ -56,88 +97,159 @@ class Pinaculos {
     return s;
   }
 
-  static int _root(int n) {
-    while (n > 9) {
-      n = _digits(n);
+  /// Reduce sumando dígitos, **conservando** los maestros 11, 22 y 33.
+  static int reducir(int n) {
+    while (n > 9 && n != 11 && n != 22 && n != 33) {
+      n = sumarDigitos(n);
     }
     return n;
   }
 
-  /// Día, mes y año ya reducidos a un dígito.
-  static (int, int, int) _partes(DateTime f) =>
-      (_root(_digits(f.day)), _root(_digits(f.month)), _root(_digits(f.year)));
+  /// Base de un maestro: 11→2, 22→4, 33→6.
+  static int base(int n) => switch (n) {
+        11 => 2,
+        22 => 4,
+        33 => 6,
+        _ => n,
+      };
 
-  static String _suma(int a, int b) {
-    final total = a + b;
-    return total > 9 ? '$a + $b = $total → ${_root(total)}' : '$a + $b = $total';
+  static String _suma(String expresion, int total, int resultado) =>
+      total == resultado ? '$expresion = $total' : '$expresion = $total → $resultado';
+
+  /// Cuadro completo de 15 posiciones.
+  static CuadroPinaculo calcular(DateTime fechaNacimiento) {
+    final dia = fechaNacimiento.day;
+    final mes = fechaNacimiento.month;
+    final anio = fechaNacimiento.year;
+
+    // Línea base.
+    final a = reducir(mes);
+    final b = reducir(dia);
+    final c = reducir(anio);
+
+    final digitosFecha = '${dia.toString().padLeft(2, '0')}'
+            '${mes.toString().padLeft(2, '0')}'
+            '$anio'
+        .split('')
+        .map(int.parse)
+        .toList(growable: false);
+    final d = reducir(digitosFecha.fold<int>(0, (x, y) => x + y));
+
+    // Mitad positiva: se suman los valores completos (con maestros).
+    final e = reducir(a + b);
+    final f = reducir(b + c);
+    final h = reducir(a + c);
+    final g = reducir(e + f);
+    final i = reducir(e + f + g);
+    final j = reducir(d + h);
+
+    // Mitad negativa: diferencias sobre la base, siempre a un dígito.
+    final k = reducir((base(a) - base(b)).abs());
+    final l = reducir((base(b) - base(c)).abs());
+    final m = reducir((k - l).abs());
+    final n = reducir((base(a) - base(c)).abs());
+    final o = reducir(k + l + m);
+
+    return CuadroPinaculo(
+      fecha: fechaNacimiento,
+      base: [
+        PosicionPinaculo(
+          letra: 'A',
+          titulo: 'Mes',
+          numero: a,
+          desglose: mes == a ? 'mes $mes' : 'mes $mes → $a',
+        ),
+        PosicionPinaculo(
+          letra: 'B',
+          titulo: 'Día',
+          numero: b,
+          desglose: dia == b ? 'día $dia' : _suma('día $dia', sumarDigitos(dia), b),
+        ),
+        PosicionPinaculo(
+          letra: 'C',
+          titulo: 'Año',
+          numero: c,
+          desglose: anio == c
+              ? 'año $anio'
+              : _suma('año $anio', sumarDigitos(anio), c),
+        ),
+        PosicionPinaculo(
+          letra: 'D',
+          titulo: 'Suma de la fecha',
+          numero: d,
+          desglose: _suma(digitosFecha.join(' + '), digitosFecha.fold<int>(0, (x, y) => x + y), d),
+        ),
+      ],
+      positivo: [
+        PosicionPinaculo(
+          letra: 'E',
+          titulo: 'Día + mes',
+          numero: e,
+          desglose: _suma('$a + $b', a + b, e),
+        ),
+        PosicionPinaculo(
+          letra: 'F',
+          titulo: 'Día + año',
+          numero: f,
+          desglose: _suma('$b + $c', b + c, f),
+        ),
+        PosicionPinaculo(
+          letra: 'G',
+          titulo: 'E + F',
+          numero: g,
+          desglose: _suma('$e + $f', e + f, g),
+        ),
+        PosicionPinaculo(
+          letra: 'H',
+          titulo: 'Mes + año',
+          numero: h,
+          desglose: _suma('$a + $c', a + c, h),
+        ),
+        PosicionPinaculo(
+          letra: 'I',
+          titulo: 'Intuición',
+          numero: i,
+          desglose: _suma('$e + $f + $g', e + f + g, i),
+        ),
+        PosicionPinaculo(
+          letra: 'J',
+          titulo: 'Misión',
+          numero: j,
+          desglose: _suma('$d + $h', d + h, j),
+        ),
+      ],
+      negativo: [
+        PosicionPinaculo(
+          letra: 'K',
+          titulo: 'Reto A − B',
+          numero: k,
+          desglose: '|${base(a)} − ${base(b)}| = $k',
+        ),
+        PosicionPinaculo(
+          letra: 'L',
+          titulo: 'Reto B − C',
+          numero: l,
+          desglose: '|${base(b)} − ${base(c)}| = $l',
+        ),
+        PosicionPinaculo(
+          letra: 'M',
+          titulo: 'Reto K − L',
+          numero: m,
+          desglose: '|$k − $l| = $m',
+        ),
+        PosicionPinaculo(
+          letra: 'N',
+          titulo: 'Reto A − C',
+          numero: n,
+          desglose: '|${base(a)} − ${base(c)}| = $n',
+        ),
+        PosicionPinaculo(
+          letra: 'O',
+          titulo: 'Reto K + L + M',
+          numero: o,
+          desglose: _suma('$k + $l + $m', k + l + m, o),
+        ),
+      ],
+    );
   }
-
-  /// Los cuatro pináculos, en orden, con sus rangos de edad.
-  static List<Pinaculo> calcular(DateTime fechaNacimiento) {
-    final (d, m, y) = _partes(fechaNacimiento);
-
-    final p1 = _root(d + m);
-    final p2 = _root(d + y);
-    final p3 = _root(p1 + p2);
-    final p4 = _root(m + y);
-
-    // El primer ciclo se cierra a los 36 − Número de Vida.
-    final cierrePrimero = 36 - PersonalNumbers.numeroDeVida(fechaNacimiento);
-
-    final numeros = [p1, p2, p3, p4];
-    final desgloses = [
-      _suma(d, m),
-      _suma(d, y),
-      _suma(p1, p2),
-      _suma(m, y),
-    ];
-
-    return List<Pinaculo>.generate(4, (i) {
-      final inicio = i == 0 ? 0 : cierrePrimero + 1 + (i - 1) * 9;
-      final fin = i == 3 ? null : cierrePrimero + i * 9;
-      return Pinaculo(
-        ciclo: i + 1,
-        numero: numeros[i],
-        edadInicio: inicio,
-        edadFin: fin,
-        desglose: desgloses[i],
-      );
-    });
-  }
-
-  /// Los cuatro retos (desafíos) del camino, en el mismo orden que los ciclos.
-  static List<int> retos(DateTime fechaNacimiento) {
-    final (d, m, y) = _partes(fechaNacimiento);
-    final p1 = _root(d + m);
-    final p2 = _root(d + y);
-    return [
-      _root((d - m).abs()),
-      _root((d - y).abs()),
-      _root((p1 - p2).abs()),
-      _root((m - y).abs()),
-    ];
-  }
-
-  /// Años cumplidos a la fecha [hoy].
-  static int edadEn(DateTime fechaNacimiento, DateTime hoy) {
-    var edad = hoy.year - fechaNacimiento.year;
-    final aunNoCumple = hoy.month < fechaNacimiento.month ||
-        (hoy.month == fechaNacimiento.month && hoy.day < fechaNacimiento.day);
-    if (aunNoCumple) edad--;
-    return edad < 0 ? 0 : edad;
-  }
-
-  /// Índice (0..3) del pináculo que la persona está viviendo hoy.
-  static int indiceActual(DateTime fechaNacimiento, DateTime hoy) {
-    final ciclos = calcular(fechaNacimiento);
-    final edad = edadEn(fechaNacimiento, hoy);
-    for (var i = 0; i < ciclos.length; i++) {
-      final fin = ciclos[i].edadFin;
-      if (fin == null || edad <= fin) return i;
-    }
-    return ciclos.length - 1;
-  }
-
-  static Pinaculo actual(DateTime fechaNacimiento, DateTime hoy) =>
-      calcular(fechaNacimiento)[indiceActual(fechaNacimiento, hoy)];
 }

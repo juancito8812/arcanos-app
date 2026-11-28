@@ -1,41 +1,94 @@
 # Numerología · Pináculos
 
 Segunda tarjeta del módulo Numerología (la primera es Números Personales).
-Se calcula solo con la **fecha de nacimiento**.
+Se calcula solo con la **fecha de nacimiento** y sigue el cuadro de 15
+posiciones A–O del canal Numerana 777 (vídeo `youtu.be/8GgpVWcY78s`).
 
-## Fórmulas
+## Las tres reglas
 
-Se reducen por separado **día**, **mes** y **año** a un dígito (igual que
-Números Personales: 11→2, 22→4; aquí no se conservan maestros) y se combinan:
+1. **Día, mes y año se reducen por separado** y luego se combinan. Nunca se
+   suma la fecha entera de golpe para la línea base.
+2. **Los maestros 11, 22 y 33 se conservan en la parte de arriba.** 1984 →
+   1+9+8+4 = 22 (no 4). 29 → 11. 33 se queda 33.
+3. **Abajo no.** En la mitad negativa se restan las *bases*: 11→2, 22→4,
+   33→6, y el resultado final se lleva a un dígito. El **0 solo puede salir
+   aquí** y significa «todos los retos a la vez».
 
-| Ciclo | Cálculo | Edades |
+## El cuadro
+
+```
+            H     J
+            |
+            G
+            |
+            I
+          E   F
+        A   B   C   D
+          K   L
+            O
+            |
+            M
+            |
+            N
+```
+
+### Línea base
+
+| Pos | Fórmula | Qué es |
 |---|---|---|
-| 1 | día + mes | 0 → (36 − Número de Vida) |
-| 2 | día + año | +9 años |
-| 3 | ciclo 1 + ciclo 2 | +9 años |
-| 4 | mes + año | resto de la vida |
+| A | mes reducido | tu mes |
+| B | día reducido | tu día |
+| C | año reducido | tu año |
+| D | **suma dígito a dígito de la fecha completa** | día y mes con dos dígitos: `1+8+0+7+1+9+8+4 = 38 → 11` |
 
-Retos (desafíos) del camino: `|día−mes|`, `|día−año|`, `|ciclo1−ciclo2|`,
-`|mes−año|`, cada uno reducido a un dígito (0 = «todos los retos»).
+### Lado positivo (+) — lo que ya tienes
 
-## Ejemplo verificado
+| Pos | Fórmula |
+|---|---|
+| E | A + B |
+| F | B + C |
+| H | A + C |
+| G | E + F |
+| I | E + F + G → **intuición** |
+| J | D + H → **misión** |
 
-`14/01/1987` → día 5, mes 1, año 1+9+8+7=25→7; Número de Vida 5+1+7=13→4;
-primer ciclo cierra a los 32.
+### Lado negativo (−) — la voz del miedo
 
-- Ciclo 1 (0–32): 5 + 1 = **6**
-- Ciclo 2 (33–41): 5 + 7 = 12 → **3**
-- Ciclo 3 (42–50): 6 + 3 = **9**
-- Ciclo 4 (51+): 1 + 7 = **8**
-- Retos: 4, 2, 3, 6
+| Pos | Fórmula |
+|---|---|
+| K | \|A − B\| |
+| L | \|B − C\| |
+| M | \|K − L\| |
+| N | \|A − C\| |
+| O | K + L + M |
+
+Los maestros se sustituyen por su base antes de restar (11→2, 22→4, 33→6).
+El 0 solo puede aparecer en K, L, M, N u O.
+
+## Ejemplo verificado · 18/07/1984
+
+Doble maestro (año 22, día 18+… total 38 → 11):
+
+```
+A=7  B=9  C=22  D=11
+E=7  F=4  G=11  H=11  I=22  J=22
+K=2  L=5  M=3   N=3   O=1
+```
+
+## Ideas del método
+
+- El ángel y el demonio son **la misma energía con distinta polaridad**: la
+  misma voz. Por eso cada número lleva dos lecturas, no dos personas.
+- El 0 no es «nada»: es la activación simultánea de todas las sombras.
 
 ## Código
 
-- `lib/services/pinnacles.dart` — cálculo puro (`Pinaculos.calcular`, `.retos`,
-  `.indiceActual`, `.actual`).
-- `lib/data/pinnacles_data.dart` — textos por número (esencia / oportunidad /
-  recomendación) y por reto.
+- `lib/services/pinnacles.dart` — cálculo (`Pinaculos.calcular`), reducción
+  (`reducir`, `base`, `sumarDigitos`) y `desglose` legible por posición
+  («7 + 9 = 16 → 7»).
+- `lib/data/pinnacles_data.dart` — texto de luz y sombra por número, más el
+  reto 0.
+- `lib/screens/numerology/pinnacles_screen.dart` — rombo dibujado con
+  `CustomPaint` (`_RomboPainter`) y las tres secciones de lectura.
 - `lib/screens/numerology/numerology_hub_screen.dart` — las 2 tarjetas.
-- `lib/screens/numerology/pinnacles_screen.dart` — pantalla con los 4 ciclos
-  (el vigente marcado «EN CURSO») y los 4 retos.
-- `test/pinnacles_test.dart` — casos calculados a mano.
+- `test/pinnacles_test.dart` — casos 18/07/1984, 05/03/1988 y 22/11/1984.

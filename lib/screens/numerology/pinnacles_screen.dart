@@ -3,12 +3,11 @@ import 'package:intl/intl.dart';
 
 import 'package:arcanos_mayores/data/pinnacles_data.dart';
 import 'package:arcanos_mayores/services/database_service.dart';
-import 'package:arcanos_mayores/services/personal_numbers.dart';
 import 'package:arcanos_mayores/services/pinnacles.dart';
 import 'package:arcanos_mayores/theme.dart';
 
-/// Módulo Pináculos: los 4 ciclos de vida que salen de la fecha de
-/// nacimiento, con sus rangos de edad, interpretación y retos.
+/// Módulo Pináculos: el cuadro de 15 posiciones (A–O) que sale de la fecha
+/// de nacimiento, con la mitad positiva (+) y la negativa (−).
 /// Segunda tarjeta de la sección Numerología.
 class PinnaclesScreen extends StatefulWidget {
   const PinnaclesScreen({super.key});
@@ -49,7 +48,7 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hoy = DateTime.now();
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
     return Scaffold(
       appBar: AppBar(title: const Text('Pináculos')),
       body: _fecha == null
@@ -61,37 +60,38 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                 children: [
                   Text(
                     'Nacido el ${DateFormat('dd/MM/yyyy').format(_fecha!)}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
+                    style: TextStyle(fontSize: 14, color: muted),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Los ciclos se cuentan desde los 36 menos tu Número de Vida '
-                    '(${36 - _cierre()} años el primero) y duran 9 años cada uno.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.4,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
-                    ),
+                    'Día, mes y año se reducen por separado. Arriba los maestros '
+                    '11, 22 y 33 se conservan; abajo se resta su base.',
+                    style: TextStyle(fontSize: 12, height: 1.4, color: muted),
                   ),
                   const SizedBox(height: 16),
-                  ..._tarjetas(hoy),
+                  _CuadroCard(fecha: _fecha!),
+                  const SizedBox(height: 24),
+                  ..._seccion(
+                    'LÍNEA BASE',
+                    'De aquí sale todo el cuadro.',
+                    _cuadro.base,
+                    esPositivo: true,
+                  ),
                   const SizedBox(height: 8),
-                  const Divider(height: 32, color: AppTheme.goldAccent),
-                  Text(
-                    'RETOS DEL CAMINO',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
+                  ..._seccion(
+                    'LADO POSITIVO (+)',
+                    'Lo que ya tienes: tu ángel.',
+                    _cuadro.positivo,
+                    esPositivo: true,
                   ),
-                  const SizedBox(height: 12),
-                  ..._retos(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
+                  ..._seccion(
+                    'LADO NEGATIVO (−)',
+                    'La misma energía en sombra: la voz del miedo.',
+                    _cuadro.negativo,
+                    esPositivo: false,
+                  ),
+                  const SizedBox(height: 8),
                   TextButton.icon(
                     onPressed: _elegirFecha,
                     icon: const Icon(Icons.event),
@@ -103,165 +103,281 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
     );
   }
 
-  int _cierre() => 36 - PersonalNumbers.numeroDeVida(_fecha!);
+  CuadroPinaculo get _cuadro => Pinaculos.calcular(_fecha!);
 
-  List<Widget> _tarjetas(DateTime hoy) {
-    final ciclos = Pinaculos.calcular(_fecha!);
-    final actual = Pinaculos.indiceActual(_fecha!, hoy);
+  List<Widget> _seccion(
+    String titulo,
+    String subtitulo,
+    List<PosicionPinaculo> posiciones, {
+    required bool esPositivo,
+  }) {
     return [
-      for (var i = 0; i < ciclos.length; i++) ...[
-        _PinaculoCard(pinaculo: ciclos[i], esActual: i == actual),
-        const SizedBox(height: 14),
-      ],
-    ];
-  }
-
-  List<Widget> _retos() {
-    final retos = Pinaculos.retos(_fecha!);
-    final ciclos = Pinaculos.calcular(_fecha!);
-    return [
-      for (var i = 0; i < retos.length; i++)
+      Row(
+        children: [
+          Container(
+            width: 4,
+            height: 16,
+            decoration: BoxDecoration(
+              color: esPositivo ? AppTheme.goldAccent : const Color(0xFFB3261E),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            titulo,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 2),
+      Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Text(
+          subtitulo,
+          style: TextStyle(
+            fontSize: 11,
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      for (final p in posiciones)
         Padding(
           padding: const EdgeInsets.only(bottom: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Reto ${i + 1} · ${ciclos[i].rangoEdades}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.goldAccent,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                '${retoInfo[retos[i]]!.nombre} ($retos[i]): ${retoInfo[retos[i]]!.texto}',
-                style: const TextStyle(fontSize: 14, height: 1.35),
-              ),
-            ],
-          ),
+          child: _PosicionTile(posicion: p, mostrarLuz: esPositivo),
         ),
     ];
   }
 }
 
-class _PinaculoCard extends StatelessWidget {
-  final Pinaculo pinaculo;
-  final bool esActual;
+/// El rombo del cuadro, dibujado como en el vídeo.
+class _CuadroCard extends StatelessWidget {
+  final DateTime fecha;
 
-  const _PinaculoCard({required this.pinaculo, required this.esActual});
+  const _CuadroCard({required this.fecha});
 
   @override
   Widget build(BuildContext context) {
-    final info = pinaculoInfo[pinaculo.numero]!;
+    final cuadro = Pinaculos.calcular(fecha);
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: esActual ? 0.6 : 0.35),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppTheme.goldAccent.withValues(alpha: esActual ? 0.9 : 0.25),
-          width: esActual ? 2 : 1,
+        border: Border.all(color: AppTheme.goldAccent.withValues(alpha: 0.3)),
+      ),
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: SizedBox(
+          width: _RomboPainter.ancho,
+          height: _RomboPainter.alto,
+          child: Stack(
+            children: [
+              Positioned.fill(child: CustomPaint(painter: _RomboPainter())),
+              for (final p in cuadro.todas)
+                Positioned(
+                  left: _RomboPainter.x(p.letra) * _RomboPainter.ancho - _Nodo.radio,
+                  top: _RomboPainter.y(p.letra) * _RomboPainter.alto - _Nodo.radio,
+                  child: _Nodo(posicion: p),
+                ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _Nodo extends StatelessWidget {
+  static const double radio = 23;
+
+  final PosicionPinaculo posicion;
+
+  const _Nodo({required this.posicion});
+
+  @override
+  Widget build(BuildContext context) {
+    final esReto = posicion.letra.codeUnitAt(0) >= 0x4B; // K..O
+    final color = posicion.esMaestro
+        ? AppTheme.goldAccent
+        : esReto
+            ? const Color(0xFF8C6A6A)
+            : const Color(0xFF9FA8DA);
+    return Container(
+      width: radio * 2,
+      height: radio * 2,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: color, width: posicion.esMaestro ? 2.5 : 1.4),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'CICLO ${pinaculo.ciclo} · ${pinaculo.rangoEdades.toUpperCase()}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-                  ),
-                ),
-              ),
-              if (esActual)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppTheme.goldAccent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'EN CURSO',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.black),
-                  ),
-                ),
-            ],
+          Text(
+            posicion.letra,
+            style: TextStyle(
+              fontSize: 9,
+              height: 1,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 66,
-                height: 66,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppTheme.purplePrimary),
-                child: Text(
-                  '${pinaculo.numero}',
-                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(info.titulo, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(
-                      pinaculo.desglose,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            '${posicion.numero}',
+            style: const TextStyle(
+              fontSize: 16,
+              height: 1.1,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          const Divider(height: 26, color: AppTheme.goldAccent),
-          _Seccion(icono: Icons.auto_awesome_outlined, titulo: 'Esencia', texto: info.esencia),
-          _Seccion(icono: Icons.trending_up, titulo: 'Oportunidad', texto: info.oportunidad),
-          _Seccion(icono: Icons.lightbulb_outline, titulo: 'Recomendación', texto: info.recomendacion),
         ],
       ),
     );
   }
 }
 
-class _Seccion extends StatelessWidget {
-  final IconData icono;
-  final String titulo;
-  final String texto;
+class _RomboPainter extends CustomPainter {
+  static const double ancho = 360;
+  static const double alto = 520;
 
-  const _Seccion({required this.icono, required this.titulo, required this.texto});
+  /// Coordenadas relativas (0–1) copiadas del cuadro del vídeo.
+  static const Map<String, List<double>> _pos = {
+    'H': [0.373, 0.07],
+    'G': [0.373, 0.19],
+    'J': [0.90, 0.26],
+    'I': [0.373, 0.33],
+    'E': [0.217, 0.38],
+    'F': [0.53, 0.38],
+    'A': [0.10, 0.51],
+    'B': [0.373, 0.51],
+    'C': [0.647, 0.51],
+    'D': [0.90, 0.51],
+    'K': [0.217, 0.64],
+    'L': [0.53, 0.64],
+    'O': [0.373, 0.70],
+    'M': [0.373, 0.82],
+    'N': [0.373, 0.94],
+  };
+
+  static const List<List<String>> _lineas = [
+    ['H', 'G'], ['G', 'I'],
+    ['H', 'E'], ['H', 'F'], ['G', 'E'], ['G', 'F'],
+    ['E', 'A'], ['E', 'B'], ['F', 'B'], ['F', 'C'],
+    ['A', 'B'], ['B', 'C'], ['C', 'D'],
+    ['H', 'J'], ['J', 'D'],
+    ['A', 'K'], ['B', 'K'], ['B', 'L'], ['C', 'L'],
+    ['K', 'M'], ['L', 'M'], ['K', 'O'], ['L', 'O'],
+    ['M', 'N'],
+  ];
+
+  static double x(String letra) => _pos[letra]![0];
+
+  static double y(String letra) => _pos[letra]![1];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pincel = Paint()
+      ..color = const Color(0x55FFFFFF)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    for (final linea in _lineas) {
+      canvas.drawLine(
+        Offset(x(linea[0]) * size.width, y(linea[0]) * size.height),
+        Offset(x(linea[1]) * size.width, y(linea[1]) * size.height),
+        pincel,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RomboPainter oldDelegate) => false;
+}
+
+class _PosicionTile extends StatelessWidget {
+  final PosicionPinaculo posicion;
+  final bool mostrarLuz;
+
+  const _PosicionTile({required this.posicion, required this.mostrarLuz});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    final info = numerosPinaculo[posicion.numero];
+    final color = posicion.esMaestro
+        ? AppTheme.goldAccent
+        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    final texto = posicion.esCero
+        ? retoCero
+        : mostrarLuz
+            ? (info?.luz ?? '')
+            : (info?.sombra ?? '');
+    final nombre = posicion.esCero
+        ? 'Todos los retos: no hay uno solo, están todos a la vez.'
+        : (info?.titulo ?? '');
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Icon(icono, size: 15, color: AppTheme.goldAccent),
-            const SizedBox(width: 6),
-            Text(
-              titulo,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.goldAccent),
-            ),
-          ]),
-          const SizedBox(height: 3),
-          Text(texto, style: const TextStyle(fontSize: 14, height: 1.35)),
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 1.4),
+                ),
+                child: Text(
+                  posicion.letra,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: color),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${posicion.titulo} · ${posicion.desglose}',
+                      style: const TextStyle(fontSize: 12, height: 1.3),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      nombre,
+                      style: TextStyle(fontSize: 11, color: color),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${posicion.numero}',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          if (texto.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(texto, style: const TextStyle(fontSize: 13, height: 1.4)),
+          ],
         ],
       ),
     );
@@ -270,40 +386,30 @@ class _Seccion extends StatelessWidget {
 
 class _SinFecha extends StatelessWidget {
   final VoidCallback onElegirFecha;
+
   const _SinFecha({required this.onElegirFecha});
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.timeline, size: 64, color: AppTheme.goldAccent),
-            const SizedBox(height: 16),
-            const Text(
-              'Elige tu fecha de nacimiento',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.auto_awesome, size: 48, color: AppTheme.goldAccent.withValues(alpha: 0.7)),
+          const SizedBox(height: 12),
+          const Text('Pináculos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 32),
+            child: Text(
+              'Elige tu fecha de nacimiento para ver el cuadro completo.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 13),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Para calcular tus 4 pináculos y tus retos.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onElegirFecha,
-              icon: const Icon(Icons.event),
-              label: const Text('Elegir fecha'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: onElegirFecha, child: const Text('Elegir fecha')),
+        ],
       ),
     );
   }
