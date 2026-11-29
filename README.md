@@ -90,8 +90,8 @@ Sacada del método de Numerana 777 y del formato de casillas `docs/pinaculo/Form
 | D | **Misión** | suma dígito a dígito de la fecha completa: `1+8+0+7+1+9+8+4 = 38 → 11` |
 | E | positivo | A + B |
 | F | positivo | B + C |
-| H | positivo | A + C |
 | G | positivo | E + F |
+| H | positivo | A + C |
 | I | **Intuición positiva** («el angelito») | E + F + G |
 | J | **Pareja o complemento** | D + H |
 | K | reto | \|A − B\| |
