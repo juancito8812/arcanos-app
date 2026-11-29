@@ -1,46 +1,54 @@
 # Handoff — PsicoTarot App
 
 ## Estado Actual
-- Versión: 2.2.2+7
-- Rama: `master` en `d9a4d1d`
-- Tags: `v2.2.0`, `v2.2.1`, `v2.2.2`
+- Versión: **2.8.0+20800**
+- Rama: `master` (trabajo en `feat/pinaculos-formato-excel`)
+- Releases: `v2.5.1` … `v2.7.2`; `v2.8.0` es el salto de Pináculos
 - Build: `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`
-- Análisis: `flutter analyze` — Sin errores
-- APK: 46.1MB, release firmado, R8 ofuscado
+- Análisis: `flutter analyze` — Sin issues · 65 tests en verde
+- Flutter: 3.29.2 · JDK 17
+- Release: tag `vX.Y.Z` → workflow `release-automatic.yml` (firma el APK, verifica la huella del certificado y publica el release que consume el auto-update)
+
+## Módulo Pináculos (foco reciente)
+- Fuente de verdad del contenido: `docs/pinaculo/Formato Pinaculo.xlsx` + volcado `docs/pinaculo/numeros.json`
+- `python3 scripts/gen_pin_data.py` reescribe `lib/data/pinnacles_data.dart` (no editar a mano)
+- Cálculo en `lib/services/pinnacles.dart`; UI en `lib/screens/numerology/pinnacles_screen.dart`; PDF en `lib/services/pdf_export_service.dart`
+- Casillas: A Karma · B Alma · C Vidas pasadas · D Misión · E/F/G/H línea base positiva · I Intuición positiva · J Pareja · K/L/M/N retos · O Intuición negativa
+- Reglas: día, mes y año se reducen por separado; los maestros 11/22/33 se conservan arriba y se reducen abajo (11→2, 22→4, 33→6); el 0 solo sale en K–O y significa «todos los retos a la vez»
+- Detalle del método: `docs/numerologia-pinaculos.md`
 
 ## Últimos Cambios (commiteados)
-- Fix APK install v2.2.2: MethodChannel propio en MainActivity.kt corrige sobrescritura de FLAG_GRANT_READ_URI_PERMISSION por open_filex
-- docs/revision-codigo-2026-06-26.md — Code review full
-- docs/revision-constelaciones-2026-06-26.txt — Review específico de constelaciones
+- v2.7.2 — arrastre del bead del nav sin zona muerta
+- v2.7.0 — rediseño visual tipo Yummy (5 patrones de animación)
+- v2.6.0 — segunda pasada del rediseño
+- v2.5.1 — PDF de Pináculos (2 páginas) verificado
+- v2.5.0 — numerología con el método del vídeo (Numerana 777)
+- v2.4.1 — auto-actualización desde GitHub Releases
 
 ## Funcionalidades Completadas
 1. Línea de Vida con tabla pitagórica estándar (A=1..Z=8, Ñ=5), 22→0 El Loco
-2. 5 paletas de color (Azul, Rosa, Verde, Naranja, Violeta) + acento dorado fijo #FFD700
-3. Selector de paleta en Ajustes con animación
-4. Actualización en app desde GitHub Releases (auto-check, banner, diálogo con progreso)
-5. Seguridad: release firmado (upload-keystore.jks), API key cifrada (flutter_secure_storage), network security config, R8 minify, backup desactivado
-6. Constelaciones familiares con rueda animada de 7 arcanos
-7. Fix APK install: MethodChannel propio corrige sobrescritura de flags en open_filex
+2. Números personales y Pináculos (15 posiciones A–O) con ficha completa por número
+3. Exportación a PDF de Pináculos (2 páginas)
+4. 5 paletas de color + acento dorado fijo #FFD700
+5. Actualización en app desde GitHub Releases (auto-check, banner, diálogo con progreso)
+6. Seguridad: release firmado (upload-keystore.jks), API key cifrada, network security config, R8
+7. Constelaciones familiares con rueda animada de 7 arcanos
 
 ## Issues Conocidos
-- WidgetsBindingObserver en DestinyMatrixScreen (info preexistente: use_build_context_synchronously)
-- FamilyMember model definido pero sin uso (dead code)
-- No hay integración de IA con constelaciones
-- Constelaciones sin persistencia en BD
+- 21 pantallas siguen con el estilo visual anterior al rediseño de v2.7.0
+- WidgetsBindingObserver en DestinyMatrixScreen (info preexistente: `use_build_context_synchronously`)
 
 ## Para Próxima Sesión
-Posibles mejoras:
-1. Integrar IA en interpretación de constelaciones
-2. Hacer interactiva la rueda de constelaciones (arrastrar miembros)
-3. Persistencia de constelaciones en BD
-4. Agregar tabla de constelaciones a DatabaseService
-5. Internacionalización (i18n)
+1. Migrar las 21 pantallas restantes al estilo nuevo
+2. Revisar si el Excel trae más fichas (dones por casilla, textos de pareja) para ampliar `pinnacles_data.dart`
+3. Internacionalización (i18n)
 
 ## Comandos Útiles
 ```bash
+python3 scripts/gen_pin_data.py     # regenera lib/data/pinnacles_data.dart
 flutter analyze
+flutter test
 flutter build apk --release
-git add -A && git commit -m "checkpoint: descripción"
 git push origin master
-gh release create vX.X.X "build/app/outputs/flutter-apk/app-release.apk#app-release.apk" --title "vX.X.X" --notes "## vX.X.X%0A%0A### Descripción" --repo juancito8812/arcanos-app
+git tag vX.Y.Z && git push origin vX.Y.Z   # publica el release
 ```

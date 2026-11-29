@@ -9,6 +9,7 @@ App Flutter de PsicoTarot basada en los 78 Arcanos del Tarot de Marseille unific
 - **Tiradas de Tarot** — 5 tipos: 3 Cartas, Tríada Vida Pasada, Viaje Vidas Pasadas, Constelación Familiar, Árbol Genealógico. Animaciones de revelación y lectura con IA
 - **Arreglos Numéricos** — 8 análisis: Relación Nuclear, Factor Espejo/Cobel, Arreglo de Maya, Consciencia, Trampas de Maya, Polaridad, Tríos, 4 niveles de 5
 - **Matriz del Destino** — Cálculo de 8 posiciones numerológicas
+- **Pináculos** — Rombo de 15 posiciones (A–O) con la ficha completa de cada número: grupo, planeta, palabra clave, punto débil, dones y sombras; exportación a PDF de 2 páginas
 - **Constelaciones Familiares** — 3 principios (Pertenencia, Orden, Equilibrio), rueda de 7 arcanos con animación, secretos familiares, frases sanadoras
 - **Regresiones** — Guía interactiva de regresión
 - **Carta del Día** — Banner diario con o sin perfil
@@ -18,8 +19,8 @@ App Flutter de PsicoTarot basada en los 78 Arcanos del Tarot de Marseille unific
 
 ## Stack
 
-- **Framework:** Flutter (3.27+)
-- **Lenguaje:** Dart (3.7+)
+- **Framework:** Flutter 3.29.2
+- **Lenguaje:** Dart 3.7+
 - **Persistencia:** SQLite (sqflite), SharedPreferences, flutter_secure_storage
 - **Imágenes:** 78 cartas unificadas del Tarot de Marseille en `assets/cards/arcano_{0..77}.jpg`
 - **IA:** Proveedor genérico compatible con OpenAI (NVIDIA NIM, OpenAI, Together AI, etc.)
@@ -76,6 +77,40 @@ Basado en el manual "Formación de PsicoTarot Personal, Transpersonal y Sistémi
 4. **REALIZACIÓN**: YO + MENTE → reducción
 5. **SÍNTESIS**: Suma de los 4 anteriores → reducción teosófica
 
+## Metodología Pináculos
+
+Sacada del método de Numerana 777 y del formato de casillas `docs/pinaculo/Formato Pinaculo.xlsx`:
+
+| Casilla | Nombre | Fórmula |
+|---|---|---|
+| A | Karma — «de tu pecho hacia afuera» | mes reducido |
+| B | Alma — «de tu pecho hacia adentro» | día reducido |
+| C | Vidas pasadas — el árbol genealógico | año reducido |
+| D | **Misión** | suma dígito a dígito de la fecha completa: `1+8+0+7+1+9+8+4 = 38 → 11` |
+| E | positivo | A + B |
+| F | positivo | B + C |
+| H | positivo | A + C |
+| G | positivo | E + F |
+| I | **Intuición positiva** («el angelito») | E + F + G |
+| J | **Pareja o complemento** | D + H |
+| K | reto | \|A − B\| |
+| L | reto | \|B − C\| |
+| M | reto | \|K − L\| |
+| N | reto mayor | \|A − C\| |
+| O | **Intuición negativa** («el diablito») | K + L + M |
+
+Los maestros se sustituyen por su base antes de restar. El **0 solo puede salir en K, L, M, N u O** y significa «todos los retos a la vez».
+
+Regla del método: los maestros **11/22/33 se conservan arriba** del cuadro y **se reducen abajo** (11→2, 22→4, 33→6).
+
+Los textos de cada número y de cada casilla viven en `lib/data/pinnacles_data.dart`, que es **archivo generado**:
+
+```bash
+python3 scripts/gen_pin_data.py   # lee docs/pinaculo/numeros.json y reescribe lib/data/pinnacles_data.dart
+```
+
+La fuente es el Excel `docs/pinaculo/Formato Pinaculo.xlsx`; si el Excel cambia hay que regenerar en vez de editar el `.dart` a mano.
+
 ## Estado
 
 ✅ `flutter analyze` — Sin errores (1 info preexistente: `use_build_context_synchronously`)
@@ -84,4 +119,4 @@ Basado en el manual "Formación de PsicoTarot Personal, Transpersonal y Sistémi
 
 https://github.com/juancito8812/arcanos-app
 
-Versión actual: 2.2.2+7
+Versión actual: 2.8.0+20800
