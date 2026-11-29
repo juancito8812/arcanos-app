@@ -2,8 +2,8 @@
 
 ## Estado Actual
 - Versión: **2.8.0+20800**
-- Rama: `master` (trabajo en `feat/pinaculos-formato-excel`)
-- Releases: `v2.5.1` … `v2.7.2`; `v2.8.0` es el salto de Pináculos
+- Rama: `master` (PR #1 ya mergeada; rama de trabajo borrada)
+- Releases: `v2.8.0` es la última (Pináculos con el Formato Pinaculo.xlsx)
 - Build: `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`
 - Análisis: `flutter analyze` — Sin issues · 65 tests en verde
 - Flutter: 3.29.2 · JDK 17
