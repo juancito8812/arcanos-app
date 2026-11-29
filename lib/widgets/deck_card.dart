@@ -11,42 +11,41 @@ class DeckStack extends StatelessWidget {
     super.key,
     required this.child,
     this.capas = 3,
-    this.desplazamiento = 11,
-    this.encogimiento = 9,
   });
 
   final Widget child;
   final int capas;
-  final double desplazamiento;
-  final double encogimiento;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fondo = isDark ? const Color(0xFF241C38) : Colors.white;
-    final borde = isDark ? Colors.white.withValues(alpha: 0.08) : AppTheme.borde;
+    final fondo = isDark ? const Color(0xFF3A2E5C) : const Color(0xFFE7DBF9);
 
     return Padding(
-      padding: EdgeInsets.only(top: desplazamiento * (capas - 1)),
+      padding: EdgeInsets.only(top: 14, left: 10, right: 10),
       child: Stack(
         clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
         children: [
           for (var i = capas - 1; i >= 1; i--)
             Positioned.fill(
               child: Transform.translate(
-                offset: Offset(0, -desplazamiento * i),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: encogimiento * i),
+                offset: Offset(0, -3.0 * i),
+                child: Transform.rotate(
+                  angle: i.isOdd ? -0.05 : 0.05,
+                  alignment: Alignment.bottomCenter,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: fondo,
+                      color: Color.alphaBlend(
+                        Colors.black.withValues(alpha: 0.05 * i),
+                        fondo,
+                      ),
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: borde),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: Colors.black.withValues(alpha: 0.16),
                           blurRadius: 10,
-                          offset: const Offset(0, -2),
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),

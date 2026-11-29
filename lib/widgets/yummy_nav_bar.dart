@@ -30,10 +30,10 @@ class _YummyNavBarState extends State<YummyNavBar>
     with SingleTickerProviderStateMixin {
   static const double _altoCapsula = 60;
   static const double _topCapsula = 26;
-  static const double _altoTotal = _topCapsula + _altoCapsula + 2;
+  static const double _altoTotal = _topCapsula + _altoCapsula + 12;
   static const double _radioBead = 26;
   static const double _hPad = 10;
-  static const double _radioMuesca = 33;
+  static const double _radioMuesca = 28;
 
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
@@ -81,6 +81,18 @@ class _YummyNavBarState extends State<YummyNavBar>
     _ctrl.forward(from: 0);
   }
 
+  void _alTocar(double dx, double anchoSlot) {
+    final destino = ((dx - _hPad) / anchoSlot).floor().clamp(0, _cuenta - 1);
+    if (destino == widget.selectedIndex) {
+      if (_arrastre != 0) setState(() => _arrastre = 0);
+      _animarHacia(destino.toDouble());
+      return;
+    }
+    setState(() => _arrastre = 0);
+    _posActual = widget.selectedIndex.toDouble();
+    widget.onSelected(destino);
+  }
+
   void _alSoltar(double anchoSlot) {
     final destino = _posicion.round().clamp(0, _cuenta - 1);
     setState(() => _arrastre = 0);
@@ -120,6 +132,7 @@ class _YummyNavBarState extends State<YummyNavBar>
               );
             }),
             onHorizontalDragEnd: (_) => _alSoltar(anchoSlot),
+            onTapUp: (detalles) => _alTocar(detalles.localPosition.dx, anchoSlot),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -192,17 +205,21 @@ class _YummyNavBarState extends State<YummyNavBar>
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppTheme.purpleDark.withValues(alpha: 0.38),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
+                            color: AppTheme.purpleDark.withValues(alpha: 0.22),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
                       alignment: Alignment.center,
-                      child: Icon(
-                        widget.activeIcons[widget.selectedIndex],
-                        size: 22,
-                        color: Colors.white,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        child: Icon(
+                          widget.activeIcons[widget.selectedIndex],
+                          key: ValueKey(widget.selectedIndex),
+                          size: 22,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -251,7 +268,12 @@ class _CapsulaPainter extends CustomPainter {
       );
     final forma = Path.combine(PathOperation.difference, capsula, muesca);
 
-    canvas.drawShadow(forma, Colors.black.withValues(alpha: 0.16), 20, true);
+    canvas.drawPath(
+      forma.shift(const Offset(0, 6)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
     canvas.drawPath(forma, Paint()..color = color);
     canvas.drawPath(
       forma,
