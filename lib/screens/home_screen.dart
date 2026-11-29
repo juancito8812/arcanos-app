@@ -4,6 +4,8 @@ import '../theme.dart';
 import '../utils/route_transitions.dart';
 import '../utils/animated_widgets.dart';
 import '../widgets/daily_card_banner.dart';
+import '../widgets/deck_card.dart';
+import '../widgets/morphing_carousel.dart';
 import '../services/update_service.dart';
 import 'life_line/life_line_input_screen.dart';
 import 'tarot/tarot_menu_screen.dart';
@@ -124,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: () => _showUpdateDialog(context),
                 ),
               const SizedBox(height: 18),
-              const StaggeredFadeIn(index: 0, child: DailyCardBanner()),
+              const StaggeredFadeIn(index: 0, child: DeckStack(child: DailyCardBanner())),
               const SizedBox(height: 24),
               const _TituloSeccion('Explora', 'Tu sesión de hoy'),
               const SizedBox(height: 12),
@@ -150,23 +152,33 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 12),
               StaggeredFadeIn(
                 index: 5,
-                child: _TarjetaLista(
-                  emoji: '🔢',
-                  titulo: 'Arreglos numerológicos',
-                  subtitulo: 'Analiza tu fecha y tus ciclos',
-                  onTap: () => navigateWithScale(
-                      context, const NumericArrangementsScreen()),
-                ),
-              ),
-              const SizedBox(height: 12),
-              StaggeredFadeIn(
-                index: 6,
-                child: _TarjetaLista(
-                  emoji: '📚',
-                  titulo: 'Biblioteca de arcanos',
-                  subtitulo: 'Los 22 arcanos mayores',
-                  onTap: () => navigateWithScale(
-                      context, const ArcanaLibraryScreen()),
+                child: MorphingCarousel(
+                  items: [
+                    MorphItem(
+                      titulo: 'Arreglos numerológicos',
+                      descripcion: 'Analiza tu fecha y tus ciclos',
+                      emoji: '🔢',
+                      color: AppTheme.lavanda,
+                      onTap: () => navigateWithScale(
+                          context, const NumericArrangementsScreen()),
+                    ),
+                    MorphItem(
+                      titulo: 'Biblioteca de arcanos',
+                      descripcion: 'Los 22 arcanos mayores',
+                      emoji: '📚',
+                      color: const Color(0xFFF3E8FD),
+                      onTap: () => navigateWithScale(
+                          context, const ArcanaLibraryScreen()),
+                    ),
+                    MorphItem(
+                      titulo: 'Tirada de tarot',
+                      descripcion: 'Lecturas guiadas paso a paso',
+                      emoji: '🔮',
+                      color: const Color(0xFFE6F7F1),
+                      onTap: () =>
+                          navigateWithScale(context, const TarotMenuScreen()),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
@@ -410,77 +422,6 @@ class _TarjetaServicioState extends State<_TarjetaServicio> {
   }
 }
 
-class _TarjetaLista extends StatelessWidget {
-  final String emoji;
-  final String titulo;
-  final String subtitulo;
-  final VoidCallback onTap;
-  const _TarjetaLista({
-    required this.emoji,
-    required this.titulo,
-    required this.subtitulo,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: isDark ? AppTheme.darkCard : Colors.white,
-      borderRadius: BorderRadius.circular(AppTheme.radio),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radio),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppTheme.purplePrimary.withValues(alpha: 0.18)
-                    : AppTheme.lavanda,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              alignment: Alignment.center,
-              child: Text(emoji, style: const TextStyle(fontSize: 21)),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    titulo,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : AppTheme.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitulo,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? AppTheme.textLight : AppTheme.inkSuave,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded,
-                color: isDark ? AppTheme.textLight : AppTheme.inkSuave),
-          ]),
-        ),
-      ),
-    );
-  }
-}
 
 class _Banner extends StatelessWidget {
   final String titulo;
