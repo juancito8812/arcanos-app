@@ -614,7 +614,7 @@ class PdfExportService {
             pw.SizedBox(height: 5 * s),
             for (final p in cuadro.negativo) lectura(p, luz: false),
             pw.SizedBox(height: 6 * s),
-            nota('Intuición: ${cuadro.intuicion}  ·  Misión: ${cuadro.mision}  ·  Reto: ${cuadro.porLetra('O').numero}'),
+            nota('Intuición: ${cuadro.intuicion}  ·  Misión: ${cuadro.mision}  ·  Pareja: ${cuadro.pareja}  ·  Reto: ${cuadro.intuicionNegativa}'),
           ],
         ),
       );

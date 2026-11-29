@@ -34,12 +34,12 @@ posiciones A–O del canal Numerana 777 (vídeo `youtu.be/8GgpVWcY78s`).
 
 ### Línea base
 
-| Pos | Fórmula | Qué es |
+| Pos | Nombre en el formato | Fórmula |
 |---|---|---|
-| A | mes reducido | tu mes |
-| B | día reducido | tu día |
-| C | año reducido | tu año |
-| D | **suma dígito a dígito de la fecha completa** | día y mes con dos dígitos: `1+8+0+7+1+9+8+4 = 38 → 11` |
+| A | Karma — «de tu pecho hacia afuera» | mes reducido |
+| B | Alma — «de tu pecho hacia adentro» | día reducido |
+| C | Vidas pasadas — el árbol genealógico | año reducido |
+| D | **Misión** | suma dígito a dígito de la fecha completa: `1+8+0+7+1+9+8+4 = 38 → 11` |
 
 ### Lado positivo (+) — lo que ya tienes
 
@@ -49,8 +49,8 @@ posiciones A–O del canal Numerana 777 (vídeo `youtu.be/8GgpVWcY78s`).
 | F | B + C |
 | H | A + C |
 | G | E + F |
-| I | E + F + G → **intuición** |
-| J | D + H → **misión** |
+| I | E + F + G → **intuición positiva** (el angelito) |
+| J | D + H → **pareja o complemento** |
 
 ### Lado negativo (−) — la voz del miedo
 
@@ -60,7 +60,7 @@ posiciones A–O del canal Numerana 777 (vídeo `youtu.be/8GgpVWcY78s`).
 | L | \|B − C\| |
 | M | \|K − L\| |
 | N | \|A − C\| |
-| O | K + L + M |
+| O | K + L + M → **intuición negativa** (el diablito) |
 
 Los maestros se sustituyen por su base antes de restar (11→2, 22→4, 33→6).
 El 0 solo puede aparecer en K, L, M, N u O.
@@ -86,8 +86,10 @@ K=2  L=5  M=3   N=3   O=1
 - `lib/services/pinnacles.dart` — cálculo (`Pinaculos.calcular`), reducción
   (`reducir`, `base`, `sumarDigitos`) y `desglose` legible por posición
   («7 + 9 = 16 → 7»).
-- `lib/data/pinnacles_data.dart` — texto de luz y sombra por número, más el
-  reto 0.
+- `lib/data/pinnacles_data.dart` — ficha completa por número (grupo, planeta,
+  palabra clave, punto débil, dones y sombras), texto de luz y sombra, nombre y
+  explicación de cada posición A–O, y el reto 0. Se genera desde el
+  `Formato Pinaculo.xlsx` con `scripts/gen_pin_data.py`; no se edita a mano.
 - `lib/screens/numerology/pinnacles_screen.dart` — rombo dibujado con
   `CustomPaint` (`_RomboPainter`) y las tres secciones de lectura.
 - `lib/screens/numerology/numerology_hub_screen.dart` — las 2 tarjetas.

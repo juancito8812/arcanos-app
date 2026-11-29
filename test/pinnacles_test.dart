@@ -17,7 +17,8 @@ void main() {
       expect(c.porLetra('H').numero, 11, reason: '7+22 = 29 → 11');
       expect(c.porLetra('G').numero, 11, reason: '7+4 = 11');
       expect(c.intuicion, 22, reason: '7+4+11 = 22 (intuición máxima)');
-      expect(c.mision, 22, reason: '11+11 = 22');
+      expect(c.mision, 11, reason: 'misión = D = 11');
+      expect(c.pareja, 22, reason: 'pareja = J = 11+11 = 22');
 
       expect(c.porLetra('K').numero, 2, reason: '|7-9|');
       expect(c.porLetra('L').numero, 5, reason: '|9-4|');
@@ -45,8 +46,10 @@ void main() {
       expect(c.porLetra('H').numero, 11, reason: '3+8 = 11');
       expect(c.porLetra('G').numero, 3, reason: '8+4 = 12 → 3');
       expect(c.intuicion, 6, reason: '8+4+3 = 15 → 6');
-      expect(c.mision, 9, reason: '7+11 = 18 → 9');
-      expect(c.retos, [2, 3, 1, 5, 6]);
+      expect(c.mision, 7, reason: 'misión = D = 7');
+      expect(c.pareja, 9, reason: 'pareja = J = 7+11 = 18 → 9');
+      expect(c.retos, [2, 3, 1, 5]);
+      expect(c.intuicionNegativa, 6, reason: '2+3+1 = 6');
     });
 
     test('reto 0 cuando las posiciones coinciden', () {

@@ -1,5 +1,8 @@
+import '../data/pinnacles_data.dart';
+
 /// Pináculos: cuadro de 15 posiciones (A–O) calculado con la fecha de
-/// nacimiento, según el método de Numerana 777 (Ana Dorotea).
+/// nacimiento, según el método de Numerana 777 (Ana Dorotea) y el nombre que
+/// cada posición tiene en el `Formato Pinaculo.xlsx`.
 ///
 /// Reglas del método:
 /// 1. Día, mes y año se reducen **por separado** (sumando sus dígitos).
@@ -46,6 +49,14 @@ class PosicionPinaculo {
 
   /// «11 (maestro) · 2» o «7».
   String get etiquetaNumero => esMaestro ? '$numero (maestro)' : '$numero';
+
+  /// Nombre y explicación que le da el formato del Excel (A = Karma,
+  /// D = Misión, J = Pareja…). `null` en las posiciones que el formato no
+  /// nombra y son solo una suma.
+  SignificadoPosicion? get significado => significadoPosicion[letra];
+
+  /// «Karma» si el formato lo nombra; si no, el título de la cuenta.
+  String get nombreFormato => significado?.nombre ?? titulo;
 }
 
 /// El cuadro completo de un nacimiento.
@@ -77,11 +88,19 @@ class CuadroPinaculo {
   /// Intuición (posición I).
   int get intuicion => porLetra('I').numero;
 
-  /// Misión (posición J = D + H).
-  int get mision => porLetra('J').numero;
+  /// Misión (posición D, la suma de la fecha, hoja `PINACULO`).
+  int get mision => porLetra('D').numero;
 
-  /// Los cinco retos, en orden K..O.
-  List<int> get retos => negativo.map((p) => p.numero).toList();
+  /// Pareja o complemento (posición J = D + H).
+  int get pareja => porLetra('J').numero;
+
+  /// Intuición negativa, el «diablito» (posición O = K + L + M).
+  int get intuicionNegativa => porLetra('O').numero;
+
+  /// Los cuatro retos de la mitad negativa, en orden K..N.
+  List<int> get retos => [paraLetra('K'), paraLetra('L'), paraLetra('M'), paraLetra('N')];
+
+  int paraLetra(String letra) => porLetra(letra).numero;
 }
 
 class Pinaculos {
@@ -155,19 +174,19 @@ class Pinaculos {
       base: [
         PosicionPinaculo(
           letra: 'A',
-          titulo: 'Mes',
+          titulo: 'Karma',
           numero: a,
           desglose: mes == a ? 'mes $mes' : 'mes $mes → $a',
         ),
         PosicionPinaculo(
           letra: 'B',
-          titulo: 'Día',
+          titulo: 'Alma',
           numero: b,
           desglose: dia == b ? 'día $dia' : _suma('día $dia', sumarDigitos(dia), b),
         ),
         PosicionPinaculo(
           letra: 'C',
-          titulo: 'Año',
+          titulo: 'Vidas pasadas',
           numero: c,
           desglose: anio == c
               ? 'año $anio'
@@ -175,7 +194,7 @@ class Pinaculos {
         ),
         PosicionPinaculo(
           letra: 'D',
-          titulo: 'Suma de la fecha',
+          titulo: 'Misión',
           numero: d,
           desglose: _suma(digitosFecha.join(' + '), digitosFecha.fold<int>(0, (x, y) => x + y), d),
         ),
@@ -207,13 +226,13 @@ class Pinaculos {
         ),
         PosicionPinaculo(
           letra: 'I',
-          titulo: 'Intuición',
+          titulo: 'Intuición positiva',
           numero: i,
           desglose: _suma('$e + $f + $g', e + f + g, i),
         ),
         PosicionPinaculo(
           letra: 'J',
-          titulo: 'Misión',
+          titulo: 'Pareja o complemento',
           numero: j,
           desglose: _suma('$d + $h', d + h, j),
         ),
@@ -245,7 +264,7 @@ class Pinaculos {
         ),
         PosicionPinaculo(
           letra: 'O',
-          titulo: 'Reto K + L + M',
+          titulo: 'Intuición negativa',
           numero: o,
           desglose: _suma('$k + $l + $m', k + l + m, o),
         ),

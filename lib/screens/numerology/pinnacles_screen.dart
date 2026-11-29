@@ -116,6 +116,8 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                     icon: const Icon(Icons.picture_as_pdf),
                     label: const Text('Exportar PDF (2 páginas)'),
                   ),
+                  const SizedBox(height: 20),
+                  const _LeyendaPosiciones(),
                   const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: _elegirFecha,
@@ -334,6 +336,7 @@ class _PosicionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = numerosPinaculo[posicion.numero];
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
     final color = posicion.esMaestro
         ? AppTheme.goldAccent
         : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
@@ -342,9 +345,10 @@ class _PosicionTile extends StatelessWidget {
         : mostrarLuz
             ? (info?.luz ?? '')
             : (info?.sombra ?? '');
+    final formato = posicion.significado;
     final nombre = posicion.esCero
         ? 'Todos los retos: no hay uno solo, están todos a la vez.'
-        : (info?.titulo ?? '');
+        : (formato?.nombre ?? info?.titulo ?? '');
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -357,6 +361,7 @@ class _PosicionTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 34,
@@ -377,12 +382,12 @@ class _PosicionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${posicion.titulo} · ${posicion.desglose}',
-                      style: const TextStyle(fontSize: 12, height: 1.3),
+                      '$nombre · ${posicion.desglose}',
+                      style: const TextStyle(fontSize: 13, height: 1.3, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      nombre,
+                      posicion.esCero ? 'Cuadro en sombra' : (info?.sello ?? ''),
                       style: TextStyle(fontSize: 11, color: color),
                     ),
                   ],
@@ -399,10 +404,358 @@ class _PosicionTile extends StatelessWidget {
               ),
             ],
           ),
+          if (formato != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              formato.texto,
+              style: TextStyle(fontSize: 12, height: 1.35, color: muted, fontStyle: FontStyle.italic),
+            ),
+          ],
           if (texto.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(texto, style: const TextStyle(fontSize: 13, height: 1.4)),
           ],
+          if (!posicion.esCero) ...[
+            const SizedBox(height: 2),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _FichaNumero.abrir(context, posicion: posicion),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 32),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.menu_book_outlined, size: 16, color: AppTheme.goldAccent),
+                label: Text(
+                  'Ver el ${posicion.numero} completo',
+                  style: const TextStyle(fontSize: 12, color: AppTheme.goldAccent),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// La ficha entera del número, tal como viene en el `Formato Pinaculo.xlsx`:
+/// grupo, planeta, palabra clave, punto débil, dones y sombras.
+class _FichaNumero extends StatelessWidget {
+  final int numero;
+
+  /// Qué posición del cuadro abrió la ficha (para explicar para qué vibra ahí).
+  final PosicionPinaculo? posicion;
+
+  const _FichaNumero({required this.numero, this.posicion});
+
+  static bool _esMaestro(int n) => n == 11 || n == 22 || n == 33;
+
+  /// Base del maestro para la mitad negativa: 11→2, 22→4, 33→6.
+  static int _baseMaestro(int n) {
+    var suma = n
+        .toString()
+        .split('')
+        .fold<int>(0, (total, digito) => total + int.parse(digito));
+    while (suma > 9) {
+      suma = suma
+          .toString()
+          .split('')
+          .fold<int>(0, (total, digito) => total + int.parse(digito));
+    }
+    return suma;
+  }
+
+  static Future<void> abrir(
+    BuildContext context, {
+    required PosicionPinaculo posicion,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _FichaNumero(numero: posicion.numero, posicion: posicion),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = numerosPinaculo[numero];
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurface.withValues(alpha: 0.6);
+    final formato = posicion?.significado;
+
+    if (info == null) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text('El formato no trae ficha para el número $numero.',
+            style: TextStyle(color: muted)),
+      );
+    }
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 62,
+                height: 62,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.goldAccent, width: 2),
+                ),
+                child: Text(
+                  '$numero',
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      info.titulo,
+                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.25),
+                    ),
+                    const SizedBox(height: 3),
+                    Text('${info.sello} · ${info.palabraClave}',
+                        style: TextStyle(fontSize: 12, color: muted, height: 1.35)),
+                    if (formato != null) ...[
+                      const SizedBox(height: 6),
+                      Text('En el cuadro: ${formato.nombre}',
+                          style: const TextStyle(
+                              fontSize: 12, color: AppTheme.goldAccent, fontWeight: FontWeight.w600)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (formato != null) ...[
+            const SizedBox(height: 14),
+            _Aviso(texto: formato.texto),
+          ],
+          const SizedBox(height: 16),
+          _Dato(icono: Icons.warning_amber_rounded, etiqueta: 'Punto débil', texto: info.puntoDebil),
+          if (_esMaestro(numero)) ...[
+            const SizedBox(height: 10),
+            _Dato(
+              icono: Icons.swap_vert,
+              etiqueta: 'En negativo vibra en',
+              texto: 'el ${_baseMaestro(numero)}. Arriba del cuadro el maestro se '
+                  'respeta; abajo se reduce a un dígito.',
+            ),
+          ],
+          const SizedBox(height: 20),
+          _ListaFicha(
+            titulo: 'DONES',
+            subtitulo: 'Lo que este número pone a tu favor.',
+            items: info.dones,
+            icono: Icons.add_circle_outline,
+            color: AppTheme.goldAccent,
+          ),
+          const SizedBox(height: 18),
+          _ListaFicha(
+            titulo: 'SOMBRAS',
+            subtitulo: 'Lo mismo, cuando se vuelve en contra.',
+            items: info.sombras,
+            icono: Icons.remove_circle_outline,
+            color: const Color(0xFFB3261E),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Aviso extends StatelessWidget {
+  final String texto;
+
+  const _Aviso({required this.texto});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: AppTheme.goldAccent.withValues(alpha: 0.10),
+        border: Border.all(color: AppTheme.goldAccent.withValues(alpha: 0.35)),
+      ),
+      child: Text(texto, style: const TextStyle(fontSize: 13, height: 1.4)),
+    );
+  }
+}
+
+class _Dato extends StatelessWidget {
+  final IconData icono;
+  final String etiqueta;
+  final String texto;
+
+  const _Dato({required this.icono, required this.etiqueta, required this.texto});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icono, size: 17, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: RichText(
+            text: TextSpan(
+              style: DefaultTextStyle.of(context).style.copyWith(fontSize: 13, height: 1.4),
+              children: [
+                TextSpan(
+                  text: '$etiqueta: ',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: texto),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ListaFicha extends StatelessWidget {
+  final String titulo;
+  final String subtitulo;
+  final List<String> items;
+  final IconData icono;
+  final Color color;
+
+  const _ListaFicha({
+    required this.titulo,
+    required this.subtitulo,
+    required this.items,
+    required this.icono,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icono, size: 16, color: color),
+            const SizedBox(width: 6),
+            Text(
+              titulo,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.only(left: 22),
+          child: Text(subtitulo, style: TextStyle(fontSize: 11, color: muted)),
+        ),
+        const SizedBox(height: 8),
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8, left: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 8),
+                  child: Container(
+                    width: 4,
+                    height: 4,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+                  ),
+                ),
+                Expanded(child: Text(item, style: const TextStyle(fontSize: 13, height: 1.42))),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Qué significa cada letra del cuadro, con las palabras del formato.
+class _LeyendaPosiciones extends StatelessWidget {
+  const _LeyendaPosiciones();
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'QUÉ ES CADA POSICIÓN',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+              color: muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final entrada in significadoPosicion.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: Text(
+                      entrada.key,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Expanded(
+                    child: RichText(
+                      text: TextSpan(
+                        style: DefaultTextStyle.of(context).style.copyWith(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: muted,
+                            ),
+                        children: [
+                          TextSpan(
+                            text: '${entrada.value.nombre}: ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                          TextSpan(text: entrada.value.texto),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
