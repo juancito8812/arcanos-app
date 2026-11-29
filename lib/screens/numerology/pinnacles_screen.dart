@@ -114,7 +114,7 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                   FilledButton.icon(
                     onPressed: _exportarPdf,
                     icon: const Icon(Icons.picture_as_pdf),
-                    label: const Text('Exportar PDF (2 páginas)'),
+                    label: const Text('Exportar PDF completo'),
                   ),
                   const SizedBox(height: 20),
                   const _LeyendaPosiciones(),

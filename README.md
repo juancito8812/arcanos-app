@@ -9,7 +9,7 @@ App Flutter de PsicoTarot basada en los 78 Arcanos del Tarot de Marseille unific
 - **Tiradas de Tarot** — 5 tipos: 3 Cartas, Tríada Vida Pasada, Viaje Vidas Pasadas, Constelación Familiar, Árbol Genealógico. Animaciones de revelación y lectura con IA
 - **Arreglos Numéricos** — 8 análisis: Relación Nuclear, Factor Espejo/Cobel, Arreglo de Maya, Consciencia, Trampas de Maya, Polaridad, Tríos, 4 niveles de 5
 - **Matriz del Destino** — Cálculo de 8 posiciones numerológicas
-- **Pináculos** — Rombo de 15 posiciones (A–O) con la ficha completa de cada número: grupo, planeta, palabra clave, punto débil, dones y sombras; exportación a PDF de 2 páginas
+- **Pináculos** — Rombo de 15 posiciones (A–O) con la ficha completa de cada número: grupo, planeta, palabra clave, punto débil, dones y sombras; exportación a un PDF completo (rombo, tabla de las 15 casillas, ficha por número y cierre «en una frase»)
 - **Constelaciones Familiares** — 3 principios (Pertenencia, Orden, Equilibrio), rueda de 7 arcanos con animación, secretos familiares, frases sanadoras
 - **Regresiones** — Guía interactiva de regresión
 - **Carta del Día** — Banner diario con o sin perfil
@@ -120,4 +120,4 @@ La fuente es el Excel `docs/pinaculo/Formato Pinaculo.xlsx`; si el Excel cambia 
 
 https://github.com/juancito8812/arcanos-app
 
-Versión actual: 2.8.0+20800
+Versión actual: 2.8.1+20801

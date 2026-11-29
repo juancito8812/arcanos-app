@@ -5,7 +5,7 @@ import 'package:arcanos_mayores/services/pinnacles.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('el PDF de pinaculos cabe en 2 paginas', () async {
+  test('el informe de pinaculos incluye el contenido nuevo del formato', () async {
     final cuadro = Pinaculos.calcular(DateTime(1984, 7, 18));
     final pdf = await PdfExportService.buildPinnaclesPdf(
       cuadro: cuadro,
@@ -18,8 +18,20 @@ void main() {
     await f.writeAsBytes(pdf.bytes);
     // ignore: avoid_print
     print('paginas=${pdf.paginas} escala=${pdf.escala} bytes=${pdf.bytes.length} -> ${f.path}');
-    expect(pdf.paginas, 2);
-    expect(pdf.bytes.length, greaterThan(8000));
+    // Ya no es un resumen de 2 paginas: el cuadro, las 15 casillas y una
+    // ficha completa por numero.
+    expect(pdf.paginas, greaterThanOrEqualTo(3));
+    expect(pdf.bytes.length, greaterThan(20000));
     expect(f.lengthSync(), pdf.bytes.length);
+  });
+
+  test('un cuadro con reto 0 tambien se exporta', () async {
+    final cuadro = Pinaculos.calcular(DateTime(1990, 5, 5));
+    final pdf = await PdfExportService.buildPinnaclesPdf(
+      cuadro: cuadro,
+      fechaConsulta: DateTime(2026, 11, 28),
+    );
+    expect(pdf.paginas, greaterThanOrEqualTo(2));
+    expect(pdf.bytes.length, greaterThan(12000));
   });
 }
