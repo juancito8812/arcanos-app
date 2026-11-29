@@ -1,7 +1,8 @@
 # PsicoTarot App — Contexto para Agentes IA
 
 ## Stack
-- Flutter 3.27+ / Dart 3.7+
+- Flutter 3.27+ / Dart 3.7+ (verificado con Flutter 3.47.7 stable)
+- Android: Gradle 8.14.3, AGP 8.11.1, Kotlin 2.2.20, Java 17, minSdk 23, compileSdk/targetSdk 36, NDK 27.0.12077973
 - SQLite (sqflite) para persistencia
 - flutter_secure_storage para API key
 - SharedPreferences para historial y tema
@@ -12,7 +13,7 @@
 ## Estructura clave
 
 ### Modelos
-- `lib/models/arcano.dart` — 17 campos: id, numero, nombre, nombreRomano, leyEspiritual, leccionVida, miedoAsociado, descripcionGeneral, arquetipo, elemento, polaridad, valorNuclear, desafio, significadoPosicion, perspectivaTransgeneracional, colorAsociado, nivel, afirmacionSanadora
+- `lib/models/arcano.dart` — 18 campos: id, numero, nombre, nombreRomano, leyEspiritual, leccionVida, miedoAsociado, descripcionGeneral, arquetipo, elemento, polaridad, valorNuclear, desafio, significadoPosicion, perspectivaTransgeneracional, colorAsociado, nivel, afirmacionSanadora
 - `lib/models/arcano_menor.dart` — 7 campos: id, nombre, palo, rango, numero, elemento, significado. rangos: as, 2-10, sota, caballo, reina, rey
 - `lib/models/life_line.dart` — LifeLineResult (5 ArcanoPosicion)
 - `lib/models/destiny_matrix.dart` — DestinyMatrix (8 DestinyPosition)
@@ -50,13 +51,11 @@
 - `numerology/numerology_hub_screen.dart` — hub con Números Personales y Pináculos
 - `numerology/pinnacles_screen.dart` — rombo A–O con `CustomPaint`, ficha por número en pestañas (dones/sombras), leyenda de posiciones y export PDF
 - `settings/settings_screen.dart` — Versión, selector de paleta, API key (URL + modelo + key), actualización
-- `constellations/constellation_screen.dart` — 6 tabs: Genograma, Rueda, Frases, Patrones, Interpretación IA, Sesiones
+- `constellations/constellation_screen.dart` — 6 tabs: Qué es?, 3 Leyes, Genograma, Rueda, Frases, Patrones
 - `constellations/tabs/tab_genograma.dart` — Árbol genealógico con 3 generaciones, CRUD de miembros
-- `constellations/tabs/tab_rueda.dart` — Rueda de 7 arcanos animada con numerología
+- `constellations/tabs/tab_rueda.dart` — Rueda de 7 arcanos animada con numerología y persistencia de sesión
 - `constellations/tabs/tab_frases.dart` — 72 frases sanadoras en 3 niveles
 - `constellations/tabs/tab_patrones.dart` — Patrones transgeneracionales detectados por IA
-- `constellations/tabs/tab_interpretacion.dart` — Interpretación IA de constelación
-- `constellations/tabs/tab_sesiones.dart` — Historial de sesiones de constelación
 
 ### Assets
 - `assets/cards/arcano_0.jpg` a `arcano_77.jpg` — 78 cartas unificadas del Tarot de Marseille (mixvlad/TarotCards)
@@ -67,7 +66,7 @@
 - **Imágenes:** 78 cartas Marseille unificadas en JPG
 - **Git:** Commits en español, rama activa `master`, auto-commit tras cada edición
 - **APK:** `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`
-- **Análisis:** `flutter analyze` — Sin errores permitidos, 1 info preexistente (`use_build_context_synchronously`)
+- **Análisis:** `flutter analyze` — por defecto trata **infos y warnings como fatales** (`fatal-infos`/`fatal-warnings` = true). Debe quedar en cero issues, porque el CI (`build-apk.yml`) corre `flutter analyze` y falla con cualquiera.
 - **Auto-commit:** Tras cada edición de archivo: `git add -A && git commit -m "checkpoint: <descripción>"`
 - **Archivos generados:** `lib/data/pinnacles_data.dart` sale de `scripts/gen_pin_data.py` + `docs/pinaculo/Formato Pinaculo.xlsx`. Cualquier cambio de texto/atributos de un número se hace en el Excel o en el generador y se regenera; editar el `.dart` a mano se pierde en la siguiente pasada
 - **Flujo de ramas:** rama secundaria → PR a `master` → preview/APK de CI → OK del dueño → merge. El release se publica con tag `vX.Y.Z` (workflow `release-automatic.yml`), no a mano
@@ -99,26 +98,36 @@ Ver `docs/handoff-actual.md` para estado completo.
 ### Goal
 App de PsicoTarot con línea de vida, matriz de destino, constelaciones familiares (v2), carta diaria, biblioteca de 78 arcanos, IA configurable.
 
+### Estado
+- Versión: `2.8.0+20800` (pubspec.yaml)
+- Rama: `master`
+- Última release: `v2.8.0` (Pináculos con el Formato Pinaculo.xlsx)
+- Tags: `v2.2.2`, `v2.3.0`, `v2.4.1`, `v2.5.0`, `v2.5.1`, `v2.6.0`, `v2.7.0`, `v2.7.1`, `v2.7.2`, `v2.8.0`
+
 ### Progress
 - **v2.8.0** — Pináculos usa el `Formato Pinaculo.xlsx`: ficha por número en la UI, nombres de casilla A–O, cálculo corregido (misión = D, pareja = J, 4 retos + intuición negativa) y PDF de 2 páginas. Datos en `lib/data/pinnacles_data.dart`, generados por `scripts/gen_pin_data.py`
 - v2.7.x — numerología método Numerana 777, PDF de Pináculos y rediseño visual tipo Yummy (nav con bead arrastrable)
-- v2.2.2 released con fix de APK install (MethodChannel → Kotlin, reemplazó OpenFilex que sobreescribía flags)
+- v2.4.1 — auto-actualización desde GitHub Releases
+- v2.2.2 — fix de APK install (MethodChannel → Kotlin, reemplazó OpenFilex que sobreescribía flags)
 - Código limpio tras code review + ponytail: sin errores, sin dead code (`FamilyMember` ahora activo)
-- Constellation v2 completo: 6 tabs (genograma, rueda, frases, patrones, interpretación IA, sesiones)
+- Constellation v2 completo: 6 tabs (Qué es?, 3 Leyes, Genograma, Rueda, Frases, Patrones, interpretación IA, Sesiones)
 - Healing phrases: 72 frases en 3 niveles
-- DatabaseService extendido: `constellation_members` + `constellation_sessions`
+- DatabaseService: 6 tablas (perfiles, tiradas, regresiones, daily_cards, constellation_members, constellation_sessions)
 - ConstellationService: asignación de arcanos por numerología, detección de patrones transgeneracionales, interpretación IA
-- Ponytail cuts aplicados: eliminados copyWith, DB wrappers en service, bottom sheet → inline icons, custom expand → ExpansionTile, _buildEmptyState deduplicado
-- `flutter analyze` — No issues found
+- `FamilyMember` activo (toMap/fromMap; usado por ConstellationService y TabGenograma)
 
 ### Commits clave (SHA más reciente primero)
-- `ponytail cuts` — remove copyWith, DB wrappers, bottom sheet, custom expand, deduplicate emptyState
+- `ff599ae` — bump version 2.3.0
 - `07692ef` — fixes: personalizar() bug, nested Scaffold, AI persistence, Guardar button no-op, input validation
-- `dd9c474` — constellation v2: Genograma, Frases, Rueda refactor, Patrones, Interpretación IA, Sesiones
-- `307b3d6` — v2.2.2 released + APK install fix con MethodChannel
-- `d2e654f` — code review: README, AGENTS.md, handoff-actual.md actualizados
-- `e63cd52` — revision docs created
+- `dd9c474` — constelaciones v2: genograma, rueda sistémica, frases por capas, patrones, IA, persistencia BD
+- `307b3d6` — TabRueda: rueda constelacional animada
+- `d2e654f` — TabFrases: secciones expandibles + selector de miembro
 
 ### Pendiente
 - Migrar las 21 pantallas restantes al estilo visual nuevo (v2.7.0)
 - `docs/handoff-actual.md` es el estado vivo; este resumen es histórico
+
+### Conocido
+- `build-apk.yml` compila el APK y lo sube como artifact en ramas `fix/**` y `feature/**`; **no crea releases**. El release (APK firmado + verificación de huella) lo publica `release-automatic.yml` con el push de un tag `vX.Y.Z`
+- El CI usa `channel: stable` sin pin: cada subida de Flutter stable puede exigir modernizar Gradle/AGP/minSdk
+- `flutter build` avisa que el plugin `jni` pide NDK 28.2.13676358 (hoy 27.0.12077973; el build pasa igual)

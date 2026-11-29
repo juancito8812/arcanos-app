@@ -30,6 +30,7 @@ App Flutter de PsicoTarot basada en los 78 Arcanos del Tarot de Marseille unific
 - Flutter SDK (3.27+)
 - Dart SDK
 - JDK 17+ (para build Android)
+- Android SDK (minSdk 23, compileSdk 36)
 
 ## Instalación
 
@@ -113,7 +114,7 @@ La fuente es el Excel `docs/pinaculo/Formato Pinaculo.xlsx`; si el Excel cambia 
 
 ## Estado
 
-✅ `flutter analyze` — Sin errores (1 info preexistente: `use_build_context_synchronously`)
+✅ `flutter analyze` — Sin issues
 
 ## Repositorio
 
