@@ -90,7 +90,29 @@ K=2  L=5  M=3   N=3   O=1
   palabra clave, punto débil, dones y sombras), texto de luz y sombra, nombre y
   explicación de cada posición A–O, y el reto 0. Se genera desde el
   `Formato Pinaculo.xlsx` con `scripts/gen_pin_data.py`; no se edita a mano.
+- `lib/services/pdf_export_service.dart` — `buildPinnaclesPdf` (informe
+  completo) y `sharePinnaclesPdf` (lo comparte o lo guarda).
 - `lib/screens/numerology/pinnacles_screen.dart` — rombo dibujado con
   `CustomPaint` (`_RomboPainter`) y las tres secciones de lectura.
 - `lib/screens/numerology/numerology_hub_screen.dart` — las 2 tarjetas.
 - `test/pinnacles_test.dart` — casos 18/07/1984, 05/03/1988 y 22/11/1984.
+
+## El PDF
+
+`buildPinnaclesPdf` arma el informe con `pw.MultiPage`, sin tope de páginas
+(antes se forzaba a 2 con `_fitToPages` y el texto quedaba diminuto). Orden:
+
+1. Portada con el rombo completo, los cuatro hero (misión, pareja, ángel y
+   diablito) y el desglose base `A + B + C + D` con los retos K–N.
+2. **Tus 15 casillas**: tabla de A–O con número, qué es y dónde aparece.
+3. **Ficha por número** (una por cada número del cuadro): planeta, grupo,
+   palabra clave, punto débil, apariciones, el ángel y la voz del miedo, y las
+   listas completas de dones y sombras.
+4. **Los retos, en palabras**, cómo se lee el informe y el cierre
+   «en una frase» con misión, pareja, ángel, diablito y los cuatro retos.
+
+Reglas de maquetación aprendidas: los rótulos `Don:`/`Sombra:` del Excel se
+filtran con `_limpiarLista`; los hero llevan altura fija (si no, el Row no
+iguala cajas y `stretch` sin altura intrínseca rompe el layout); y **ninguna
+lista se agrupa en un `Column`** para que `MultiPage` las reparta: un bloque
+que no se puede partir se pinta encima del pie de página.

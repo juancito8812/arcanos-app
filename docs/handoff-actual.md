@@ -21,14 +21,14 @@
 - v2.7.2 — arrastre del bead del nav sin zona muerta
 - v2.7.0 — rediseño visual tipo Yummy (5 patrones de animación)
 - v2.6.0 — segunda pasada del rediseño
-- v2.5.1 — PDF de Pináculos (2 páginas) verificado
+- v2.8.1 — PDF de Pináculos completo (rombo + 15 casillas + ficha por número + «en una frase»)
 - v2.5.0 — numerología con el método del vídeo (Numerana 777)
 - v2.4.1 — auto-actualización desde GitHub Releases
 
 ## Funcionalidades Completadas
 1. Línea de Vida con tabla pitagórica estándar (A=1..Z=8, Ñ=5), 22→0 El Loco
 2. Números personales y Pináculos (15 posiciones A–O) con ficha completa por número
-3. Exportación a PDF de Pináculos (2 páginas)
+3. Exportación a PDF de Pináculos completo (rombo, 15 casillas, ficha por número, cierre)
 4. 5 paletas de color + acento dorado fijo #FFD700
 5. Actualización en app desde GitHub Releases (auto-check, banner, diálogo con progreso)
 6. Seguridad: release firmado (upload-keystore.jks), API key cifrada, network security config, R8
