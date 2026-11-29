@@ -25,6 +25,7 @@
 - `lib/data/arcanos_menores_data.dart` — Lista `allArcanosMenores` (56 items, 4 palos x 14)
 - `lib/data/pythagorean_table.dart` — Tabla pitagórica estándar A=1..Z=8, Ñ=5. `reduccionTeosofica()` con 22→0
 - `lib/data/healing_phrases_data.dart` — 72 frases sanadoras en 3 niveles (familiar, personal, avanzado)
+- `lib/data/pinnacles_data.dart` — **archivo generado**: ficha por número (grupo, planeta, palabra clave, punto débil, dones y sombras), nombres y explicación de las 15 posiciones A–O, reto 0. Se regenera con `python3 scripts/gen_pin_data.py` desde `docs/pinaculo/numeros.json` (volcado de `docs/pinaculo/Formato Pinaculo.xlsx`); **no editar a mano**
 
 ### Servicios
 - `life_line_calculator.dart` — 5 posiciones (YO, ELLO, MENTE, REALIZACION, SINTESIS)
@@ -35,6 +36,8 @@
 - `ai_service.dart` — API key desde flutter_secure_storage, base URL y modelo desde SP
 - `theme_provider.dart` — ChangeNotifier con paleta, modo, persistencia en SP
 - `constellation_service.dart` — Asignación de arcanos por numerología, detección de patrones transgeneracionales, interpretación IA
+- `pinnacles.dart` — Cuadro de Pináculos: 15 posiciones A–O, maestros 11/22/33 arriba y base abajo; expone `base`, `positivo`, `negativo`, `todas`, `porLetra`, `intuicion`, `mision` (= D), `pareja` (= J), `retos` (K–N), `intuicionNegativa` (= O)
+- `pdf_export_service.dart` — Exportación a PDF (Pináculos: 2 páginas)
 
 ### Pantallas principales
 - `home_screen.dart` — Grid con 6 módulos + Carta del Día + banner de actualización
@@ -45,6 +48,8 @@
 - `life_line/life_line_input_screen.dart` — Nombre + fecha, guarda perfil en BD
 - `life_line/life_line_result_screen.dart` — Muestra 5 arcanos con imágenes
 - `numerology/destiny_matrix_screen.dart` — 8 posiciones con imágenes
+- `numerology/numerology_hub_screen.dart` — hub con Números Personales y Pináculos
+- `numerology/pinnacles_screen.dart` — rombo A–O con `CustomPaint`, ficha por número en pestañas (dones/sombras), leyenda de posiciones y export PDF
 - `settings/settings_screen.dart` — Versión, selector de paleta, API key (URL + modelo + key), actualización
 - `constellations/constellation_screen.dart` — 6 tabs: Qué es?, 3 Leyes, Genograma, Rueda, Frases, Patrones
 - `constellations/tabs/tab_genograma.dart` — Árbol genealógico con 3 generaciones, CRUD de miembros
@@ -63,6 +68,8 @@
 - **APK:** `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk`
 - **Análisis:** `flutter analyze` — por defecto trata **infos y warnings como fatales** (`fatal-infos`/`fatal-warnings` = true). Debe quedar en cero issues, porque el CI (`build-apk.yml`) corre `flutter analyze` y falla con cualquiera.
 - **Auto-commit:** Tras cada edición de archivo: `git add -A && git commit -m "checkpoint: <descripción>"`
+- **Archivos generados:** `lib/data/pinnacles_data.dart` sale de `scripts/gen_pin_data.py` + `docs/pinaculo/Formato Pinaculo.xlsx`. Cualquier cambio de texto/atributos de un número se hace en el Excel o en el generador y se regenera; editar el `.dart` a mano se pierde en la siguiente pasada
+- **Flujo de ramas:** rama secundaria → PR a `master` → preview/APK de CI → OK del dueño → merge. El release se publica con tag `vX.Y.Z` (workflow `release-automatic.yml`), no a mano
 
 ## Flujo Línea de Vida → Matriz
 1. Usuario ingresa nombre+fecha en LifeLineInputScreen
@@ -86,20 +93,24 @@ gh release create vX.X.X "build/app/outputs/flutter-apk/app-release.apk#app-rele
 Ver `docs/handoff-actual.md` para estado completo.
 
 ---
-## Anchored Summary (2026-10-12)
+## Anchored Summary (2026-11-28)
 
 ### Goal
 App de PsicoTarot con línea de vida, matriz de destino, constelaciones familiares (v2), carta diaria, biblioteca de 78 arcanos, IA configurable.
 
 ### Estado
-- Versión: `2.3.0+8` (pubspec.yaml)
-- Rama: `master`, sincronizada con `origin/master`
-- HEAD: `ff599ae` — checkpoint: bump version 2.3.0
-- Última release: `v2.3.0` (GitHub Releases, APK firmado 48.7 MB)
-- Tags: `v1.0.1`, `v1.1.0-test`, `v1.1.1-test`, `v2.0.0`, `v2.1.0`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`
+- Versión: `2.8.0+20800` (pubspec.yaml)
+- Rama: `master`
+- Última release: `v2.8.0` (Pináculos con el Formato Pinaculo.xlsx)
+- Tags: `v2.2.2`, `v2.3.0`, `v2.4.1`, `v2.5.0`, `v2.5.1`, `v2.6.0`, `v2.7.0`, `v2.7.1`, `v2.7.2`, `v2.8.0`
 
 ### Progress
-- Constellation v2 completo: 6 tabs (Qué es?, 3 Leyes, Genograma, Rueda, Frases, Patrones)
+- **v2.8.0** — Pináculos usa el `Formato Pinaculo.xlsx`: ficha por número en la UI, nombres de casilla A–O, cálculo corregido (misión = D, pareja = J, 4 retos + intuición negativa) y PDF de 2 páginas. Datos en `lib/data/pinnacles_data.dart`, generados por `scripts/gen_pin_data.py`
+- v2.7.x — numerología método Numerana 777, PDF de Pináculos y rediseño visual tipo Yummy (nav con bead arrastrable)
+- v2.4.1 — auto-actualización desde GitHub Releases
+- v2.2.2 — fix de APK install (MethodChannel → Kotlin, reemplazó OpenFilex que sobreescribía flags)
+- Código limpio tras code review + ponytail: sin errores, sin dead code (`FamilyMember` ahora activo)
+- Constellation v2 completo: 6 tabs (Qué es?, 3 Leyes, Genograma, Rueda, Frases, Patrones, interpretación IA, Sesiones)
 - Healing phrases: 72 frases en 3 niveles
 - DatabaseService: 6 tablas (perfiles, tiradas, regresiones, daily_cards, constellation_members, constellation_sessions)
 - ConstellationService: asignación de arcanos por numerología, detección de patrones transgeneracionales, interpretación IA
@@ -112,8 +123,11 @@ App de PsicoTarot con línea de vida, matriz de destino, constelaciones familiar
 - `307b3d6` — TabRueda: rueda constelacional animada
 - `d2e654f` — TabFrases: secciones expandibles + selector de miembro
 
+### Pendiente
+- Migrar las 21 pantallas restantes al estilo visual nuevo (v2.7.0)
+- `docs/handoff-actual.md` es el estado vivo; este resumen es histórico
+
 ### Conocido
-- El CI (`build-apk.yml`) solo compila APK `--debug` y sube artifact: **no firma ni crea releases** (las releases se crean a mano con `gh release create`)
+- `build-apk.yml` compila el APK y lo sube como artifact en ramas `fix/**` y `feature/**`; **no crea releases**. El release (APK firmado + verificación de huella) lo publica `release-automatic.yml` con el push de un tag `vX.Y.Z`
 - El CI usa `channel: stable` sin pin: cada subida de Flutter stable puede exigir modernizar Gradle/AGP/minSdk
 - `flutter build` avisa que el plugin `jni` pide NDK 28.2.13676358 (hoy 27.0.12077973; el build pasa igual)
-- El SHA `b470678` que citaba el resumen anterior NO existe en el repositorio

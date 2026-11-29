@@ -4,13 +4,18 @@ import '../theme.dart';
 import '../utils/route_transitions.dart';
 import '../utils/animated_widgets.dart';
 import '../widgets/daily_card_banner.dart';
+import '../widgets/deck_card.dart';
+import '../widgets/morphing_carousel.dart';
 import '../services/update_service.dart';
 import 'life_line/life_line_input_screen.dart';
 import 'tarot/tarot_menu_screen.dart';
 import 'regressions/regression_screen.dart';
 import 'constellations/constellation_screen.dart';
 import 'arrangements/numeric_arrangements_screen.dart';
+import 'library/arcana_library_screen.dart';
 
+/// Home estilo Yummy: cabecera con avatar, héroe (carta del día) y rejilla 2×2
+/// de servicios sobre tarjetas blancas con iconos en pastilla lavanda.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -20,19 +25,31 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   UpdateInfo? _updateInfo;
+  String _nombre = '';
 
-  static final List<_ModuleData> _items = [
-    _ModuleData('Mi Línea de Vida', Icons.auto_awesome, 'Descubre tus 5 arcanos', (_) => const LifeLineInputScreen()),
-    _ModuleData('Tiradas de Tarot', Icons.style, 'Lecturas interactivas', (_) => const TarotMenuScreen()),
-    _ModuleData('Regresiones', Icons.self_improvement, 'Guiadas y reflexivas', (_) => const RegressionScreen()),
-    _ModuleData('Constelaciones', Icons.groups, 'Orden del sistema familiar', (_) => const ConstellationScreen()),
-    _ModuleData('Arreglos', Icons.grid_on, 'Análisis numerológicos', (_) => const NumericArrangementsScreen()),
+  static final List<_Servicio> _servicios = [
+    _Servicio('Línea de Vida', 'Tus 5 arcanos', '🌟', AppTheme.lavanda,
+        (_) => const LifeLineInputScreen()),
+    _Servicio('Tarot', 'Lecturas guiadas', '🔮', const Color(0xFFF3E8FD),
+        (_) => const TarotMenuScreen()),
+    _Servicio('Regresiones', 'Viaje interior', '🧘', const Color(0xFFE6F7F1),
+        (_) => const RegressionScreen()),
+    _Servicio('Constelaciones', 'Sistema familiar', '👨‍👩‍👧', const Color(0xFFFDF1E3),
+        (_) => const ConstellationScreen()),
   ];
 
   @override
   void initState() {
     super.initState();
+    _cargarNombre();
     _checkForUpdates();
+  }
+
+  Future<void> _cargarNombre() async {
+    final prefs = await SharedPreferences.getInstance();
+    final n = prefs.getString('nombre_perfil') ?? prefs.getString('nombre') ?? '';
+    if (!mounted) return;
+    setState(() => _nombre = n.trim());
   }
 
   Future<void> _checkForUpdates() async {
@@ -89,184 +106,380 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ancho = MediaQuery.of(context).size.width;
+    final anchoTarjeta = (ancho - 40 - 14) / 2;
+
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
-          child: Column(children: [
-            StaggeredFadeIn(index: 0, child: _Header()),
-            if (_updateInfo != null)
-              _UpdateBanner(
-                updateInfo: _updateInfo!,
-                onTap: () => _showUpdateDialog(context),
-              ),
-            const SizedBox(height: 20),
-            StaggeredFadeIn(index: 0, child: const DailyCardBanner()),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              alignment: WrapAlignment.center,
-              runAlignment: WrapAlignment.center,
-              children: List.generate(_items.length, (i) => StaggeredFadeIn(
-                index: i + 1,
-                child: SizedBox(
-                  width: (MediaQuery.of(context).size.width - 48) / 2,
-                  child: _ModuleCard(
-                    data: _items[i],
-                    onTap: () => navigateWithScale(context, _items[i].builder(context)),
-                  ),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StaggeredFadeIn(index: 0, child: _Cabecera(nombre: _nombre)),
+              if (_updateInfo != null)
+                _UpdateBanner(
+                  updateInfo: _updateInfo!,
+                  onTap: () => _showUpdateDialog(context),
                 ),
-              )),
-            ),
-          ]),
+              const SizedBox(height: 18),
+              const StaggeredFadeIn(index: 0, child: DeckStack(child: DailyCardBanner())),
+              const SizedBox(height: 24),
+              const _TituloSeccion('Explora', 'Tu sesión de hoy'),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                children: List.generate(_servicios.length, (i) {
+                  final s = _servicios[i];
+                  return StaggeredFadeIn(
+                    index: i + 1,
+                    child: SizedBox(
+                      width: anchoTarjeta,
+                      child: _TarjetaServicio(
+                        data: s,
+                        onTap: () => navigateWithScale(context, s.builder(context)),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(height: 24),
+              const _TituloSeccion('Más herramientas', 'Para profundizar'),
+              const SizedBox(height: 12),
+              StaggeredFadeIn(
+                index: 5,
+                child: MorphingCarousel(
+                  items: [
+                    MorphItem(
+                      titulo: 'Arreglos numerológicos',
+                      descripcion: 'Analiza tu fecha y tus ciclos',
+                      emoji: '🔢',
+                      color: AppTheme.lavanda,
+                      onTap: () => navigateWithScale(
+                          context, const NumericArrangementsScreen()),
+                    ),
+                    MorphItem(
+                      titulo: 'Biblioteca de arcanos',
+                      descripcion: 'Los 22 arcanos mayores',
+                      emoji: '📚',
+                      color: const Color(0xFFF3E8FD),
+                      onTap: () => navigateWithScale(
+                          context, const ArcanaLibraryScreen()),
+                    ),
+                    MorphItem(
+                      titulo: 'Tirada de tarot',
+                      descripcion: 'Lecturas guiadas paso a paso',
+                      emoji: '🔮',
+                      color: const Color(0xFFE6F7F1),
+                      onTap: () =>
+                          navigateWithScale(context, const TarotMenuScreen()),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              StaggeredFadeIn(index: 7, child: _Banner(titulo: 'Lo nuevo ✨')),
+              if (isDark) const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Header extends StatelessWidget {
+// ─────────────────────────── cabecera ───────────────────────────
+
+class _Cabecera extends StatelessWidget {
+  final String nombre;
+  const _Cabecera({required this.nombre});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final saludo = nombre.isEmpty ? 'Consultante' : nombre.split(' ').first;
+    final inicial = saludo.characters.first.toUpperCase();
+
+    return Row(children: [
+      Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          gradient: AppTheme.degradadoMarca,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: AppTheme.sombraSuave,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          inicial,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Hola, $saludo',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white : AppTheme.ink,
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Tu energía de hoy',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: isDark ? AppTheme.textLight : AppTheme.inkSuave,
+              ),
+            ),
+          ],
+        ),
+      ),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isDark ? AppTheme.darkCard : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: AppTheme.sombraSuave,
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Text('✨', style: TextStyle(fontSize: 13)),
+          const SizedBox(width: 5),
+          Text(
+            'Hoy',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: isDark ? Colors.white : AppTheme.purplePrimary,
+            ),
+          ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+// ─────────────────────────── secciones ───────────────────────────
+
+class _TituloSeccion extends StatelessWidget {
+  final String titulo;
+  final String subtitulo;
+  const _TituloSeccion(this.titulo, this.subtitulo);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          titulo,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: isDark ? Colors.white : AppTheme.ink,
+            letterSpacing: -0.2,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Text(
+            subtitulo,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+              color: isDark ? AppTheme.textLight : AppTheme.inkSuave,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Servicio {
+  final String titulo;
+  final String subtitulo;
+  final String emoji;
+  final Color fondoIcono;
+  final WidgetBuilder builder;
+  const _Servicio(
+      this.titulo, this.subtitulo, this.emoji, this.fondoIcono, this.builder);
+}
+
+class _TarjetaServicio extends StatefulWidget {
+  final _Servicio data;
+  final VoidCallback onTap;
+  const _TarjetaServicio({required this.data, required this.onTap});
+
+  @override
+  State<_TarjetaServicio> createState() => _TarjetaServicioState();
+}
+
+class _TarjetaServicioState extends State<_TarjetaServicio> {
+  double _escala = 1;
+
+  void _set(double v) => setState(() => _escala = v);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTapDown: (_) => _set(0.96),
+      onTapCancel: () => _set(1),
+      onTapUp: (_) {
+        _set(1);
+        widget.onTap();
+      },
+      child: AnimatedScale(
+        scale: _escala,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOut,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          constraints: const BoxConstraints(minHeight: 132),
+          decoration: BoxDecoration(
+            color: isDark ? AppTheme.darkCard : Colors.white,
+            borderRadius: BorderRadius.circular(AppTheme.radio),
+            boxShadow: AppTheme.sombraSuave,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        widget.data.titulo,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : AppTheme.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? widget.data.fondoIcono.withValues(alpha: 0.16)
+                          : widget.data.fondoIcono,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(widget.data.emoji,
+                        style: const TextStyle(fontSize: 20)),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Row(children: [
+                Flexible(
+                  child: Text(
+                    widget.data.subtitulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? AppTheme.textLight : AppTheme.inkSuave,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right_rounded,
+                    size: 16,
+                    color: isDark ? AppTheme.textLight : AppTheme.inkSuave),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _Banner extends StatelessWidget {
+  final String titulo;
+  const _Banner({required this.titulo});
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 24),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppTheme.purplePrimary, AppTheme.purpleDark],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
+        gradient: AppTheme.degradadoMarca,
+        borderRadius: BorderRadius.circular(AppTheme.radio),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.purplePrimary.withValues(alpha: 0.3),
+            color: AppTheme.purplePrimary.withValues(alpha: 0.28),
             blurRadius: 20,
-            offset: const Offset(0, 8),
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Column(children: [
-        Container(
-          width: 70, height: 70,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(35),
+      child: Row(children: [
+        const Text('🌙', style: TextStyle(fontSize: 26)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titulo,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                'Nuevas lecturas y ciclos cada semana',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.82),
+                ),
+              ),
+            ],
           ),
-          child: const Icon(Icons.auto_awesome, color: AppTheme.goldAccent, size: 36),
         ),
-        const SizedBox(height: 16),
-        const Text('PsicoTarot',
-          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1.2)),
-        const SizedBox(height: 6),
-        Text('Arcanos Mayores',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.7), letterSpacing: 2)),
       ]),
     );
   }
 }
 
-class _ModuleData {
-  final String title;
-  final IconData icon;
-  final String subtitle;
-  final WidgetBuilder builder;
-  const _ModuleData(this.title, this.icon, this.subtitle, this.builder);
-}
-
-class _ModuleCard extends StatefulWidget {
-  final _ModuleData data;
-  final VoidCallback onTap;
-  const _ModuleCard({required this.data, required this.onTap});
-  @override
-  State<_ModuleCard> createState() => _ModuleCardState();
-}
-
-class _ModuleCardState extends State<_ModuleCard> with SingleTickerProviderStateMixin {
-  late AnimationController _animController;
-  late Animation<double> _scaleAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(vsync: this, duration: const Duration(milliseconds: 150));
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _scaleAnim,
-      builder: (context, _) => GestureDetector(
-        onTapDown: (_) => _animController.forward(),
-        onTapUp: (_) {
-          _animController.reverse();
-          widget.onTap();
-        },
-        onTapCancel: () => _animController.reverse(),
-        child: Transform.scale(
-          scale: _scaleAnim.value,
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppTheme.purplePrimary.withValues(alpha: 0.1), AppTheme.purpleDark.withValues(alpha: 0.06)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.purplePrimary.withValues(alpha: 0.12)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.purplePrimary.withValues(alpha: 0.1),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 50, height: 50,
-                  decoration: BoxDecoration(
-                    color: AppTheme.purplePrimary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(widget.data.icon, color: AppTheme.purplePrimary, size: 26),
-                ),
-                const SizedBox(height: 12),
-                Text(widget.data.title,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.purplePrimary),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(widget.data.subtitle,
-                  style: TextStyle(fontSize: 10, color: Colors.grey[500]),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
+// ─────────────────────────── actualización ───────────────────────────
 
 class _UpdateBanner extends StatelessWidget {
   final UpdateInfo updateInfo;
@@ -276,23 +489,30 @@ class _UpdateBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(top: 14),
       child: Material(
-        color: AppTheme.goldAccent.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
+        color: AppTheme.lavanda,
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(children: [
-              const Icon(Icons.system_update, color: AppTheme.goldAccent, size: 20),
+              const Icon(Icons.system_update_rounded,
+                  color: AppTheme.purplePrimary, size: 20),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Nueva versión ${updateInfo.version} disponible',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+                child: Text(
+                  'Nueva versión ${updateInfo.version} disponible',
+                  style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.purpleDark),
+                ),
               ),
-              const Icon(Icons.chevron_right, color: Colors.grey),
+              const Icon(Icons.chevron_right_rounded,
+                  color: AppTheme.purplePrimary),
             ]),
           ),
         ),

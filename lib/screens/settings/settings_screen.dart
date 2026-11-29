@@ -24,6 +24,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _baseUrlController = TextEditingController();
   final _modelController = TextEditingController();
   bool _notificationsEnabled = true;
+  bool _ocultarApiKey = true;
   String _appVersion = '';
 
   @override
@@ -61,13 +62,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Configuración')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Container(padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppTheme.purplePrimary, AppTheme.purpleDark], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(20)),
-          child: Column(children: [
-            const Icon(Icons.auto_awesome, color: AppTheme.goldAccent, size: 40),
-            const SizedBox(height: 8),
-            Text('PsicoTarot v$_appVersion', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-            const Text('Arcanos Mayores', style: TextStyle(fontSize: 14, color: Colors.white70)),
+        Container(padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(color: _superficie(context), borderRadius: BorderRadius.circular(22), border: Border.all(color: _borde(context))),
+          child: Row(children: [
+            Container(width: 40, height: 40, decoration: const BoxDecoration(color: Color(0xFF2A2A35), shape: BoxShape.circle),
+              child: const Icon(Icons.auto_awesome, color: AppTheme.goldAccent, size: 20)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('PsicoTarot v$_appVersion', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: _texto(context))),
+              const SizedBox(height: 2),
+              Text('Arcanos Mayores', style: TextStyle(fontSize: 13, color: _textoSuave(context))),
+            ])),
+            const Icon(Icons.verified_rounded, size: 26, color: AppTheme.exito),
           ])),
         const SizedBox(height: 20),
         _Card(title: 'Apariencia', icon: Icons.palette_outlined,
@@ -166,6 +172,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _apiField('Modelo', 'gpt-4o-mini', _modelController, 'arcano_ai_model'),
       const SizedBox(height: 12),
       _apiKeyField(),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton.icon(
+          onPressed: () async {
+            await _guardarApiKey(_apiKeyController.text);
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('arcano_ai_base_url', _baseUrlController.text.trim());
+            await prefs.setString('arcano_ai_model', _modelController.text.trim());
+          },
+          icon: const Icon(Icons.save, size: 18),
+          label: const Text('Guardar'),
+        ),
+      ),
       const SizedBox(height: 8),
       const Text('Compatible con OpenAI, Anthropic, Google, Ollama y cualquier API compatible con OpenAI.',
         style: TextStyle(fontSize: 11, color: Colors.grey)),
@@ -175,21 +194,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _apiKeyField() {
     return TextField(
       controller: _apiKeyController,
+      obscureText: _ocultarApiKey,
+      autocorrect: false,
+      enableSuggestions: false,
       decoration: InputDecoration(
         labelText: 'API Key',
         hintText: 'sk-...',
         isDense: true,
+        suffixIcon: IconButton(
+          tooltip: _ocultarApiKey ? 'Mostrar' : 'Ocultar',
+          icon: Icon(_ocultarApiKey ? Icons.visibility_off : Icons.visibility, size: 20),
+          onPressed: () => setState(() => _ocultarApiKey = !_ocultarApiKey),
+        ),
       ),
-      onSubmitted: (v) async {
-        final storage = FlutterSecureStorage();
-        await storage.write(key: 'arcano_ai_key', value: v);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('API Key guardada')),
-          );
-        }
-      },
+      onSubmitted: (v) => _guardarApiKey(v),
     );
+  }
+
+  Future<void> _guardarApiKey(String v) async {
+    final storage = FlutterSecureStorage();
+    await storage.write(key: 'arcano_ai_key', value: v.trim());
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('API Key guardada')),
+      );
+    }
   }
 
   Widget _apiField(String label, String hint, TextEditingController ctrl, String prefKey) {
@@ -331,21 +360,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     final file = await UpdateService.downloadApk(
       _updateInfo!.downloadUrl,
+      sha256Url: _updateInfo!.sha256Url,
       onProgress: (progress) {
         if (mounted) setState(() => _downloadProgress = progress);
       },
     );
 
     if (file == null || !mounted) {
-      setState(() {
-        _updateStatus = UpdateStatus.error;
-        _updateInfo = null;
-      });
+      if (mounted) {
+        setState(() {
+          _updateStatus = UpdateStatus.error;
+          _updateInfo = null;
+        });
+      }
       return;
     }
 
     setState(() => _updateStatus = UpdateStatus.installing);
-    await UpdateService.installApk(file.path);
+    bool instalado = false;
+    try {
+      instalado = await UpdateService.installApk(file.path);
+    } catch (_) {
+      instalado = false;
+    } finally {
+      // Sin esto el spinner de "Instalando..." quedaba eterno si el
+      // instalador fallaba (permiso denegado, APK corrupto, etc).
+      if (mounted) {
+        setState(() => _updateStatus = instalado ? UpdateStatus.idle : UpdateStatus.error);
+      }
+    }
   }
 
   void _borrar(BuildContext c) {
@@ -373,9 +416,21 @@ class _Card extends StatelessWidget {
   const _Card({required this.title, required this.icon, required this.child});
   @override
   Widget build(BuildContext context) {
-    return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Icon(icon, color: AppTheme.purplePrimary, size: 22), const SizedBox(width: 8), Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.purplePrimary))]),
-      const SizedBox(height: 12), child,
-    ])));
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(color: _superficie(context), borderRadius: BorderRadius.circular(22), border: Border.all(color: _borde(context))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Icon(icon, color: AppTheme.purplePrimary, size: 18), const SizedBox(width: 8), Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _texto(context)))]),
+        const SizedBox(height: 12), child,
+      ]),
+    );
   }
 }
+
+bool _oscuro(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+Color _superficie(BuildContext c) => _oscuro(c) ? const Color(0xFF1C1C26) : AppTheme.superficie;
+Color _borde(BuildContext c) => _oscuro(c) ? const Color(0xFF2E2E3A) : AppTheme.borde;
+Color _texto(BuildContext c) => _oscuro(c) ? AppTheme.textLight : AppTheme.ink;
+Color _textoSuave(BuildContext c) => _oscuro(c) ? const Color(0xFF9E9EA8) : AppTheme.inkSuave;
