@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -37,7 +38,7 @@ class _YummyNavBarState extends State<YummyNavBar>
 
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 380),
+    duration: const Duration(milliseconds: 320),
     value: 1,
   );
 
@@ -48,6 +49,12 @@ class _YummyNavBarState extends State<YummyNavBar>
   int get _cuenta => widget.labels.length;
 
   double get _posicion => _posActual + _arrastre;
+
+  /// Indice que se pinta como activo: durante el arrastre sigue al dedo para
+  /// que el icono y el resaltado no se queden atras.
+  int get _indiceVisible => _arrastre.abs() < 0.02
+      ? widget.selectedIndex
+      : _posicion.round().clamp(0, _cuenta - 1);
 
   @override
   void initState() {
@@ -95,11 +102,16 @@ class _YummyNavBarState extends State<YummyNavBar>
 
   void _alSoltar(double anchoSlot) {
     final destino = _posicion.round().clamp(0, _cuenta - 1);
-    setState(() => _arrastre = 0);
+    // Se congela la posicion donde lo solto el dedo: si no, el bead saltaria
+    // de vuelta al tab anterior antes de arrancar la animacion.
+    final desde = _posicion;
+    setState(() {
+      _arrastre = 0;
+      _posActual = desde;
+    });
     if (destino != widget.selectedIndex) {
-      _posActual = widget.selectedIndex.toDouble();
       widget.onSelected(destino);
-    } else if (_posActual != destino.toDouble()) {
+    } else {
       _animarHacia(destino.toDouble());
     }
   }
@@ -124,6 +136,8 @@ class _YummyNavBarState extends State<YummyNavBar>
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
+            dragStartBehavior: DragStartBehavior.down,
+            onHorizontalDragStart: (_) => _ctrl.stop(),
             onHorizontalDragUpdate: (d) => setState(() {
               _arrastre += d.delta.dx / anchoSlot;
               _arrastre = _arrastre.clamp(
@@ -157,7 +171,7 @@ class _YummyNavBarState extends State<YummyNavBar>
                     padding: const EdgeInsets.symmetric(horizontal: _hPad),
                     child: Row(
                       children: List.generate(_cuenta, (i) {
-                        final esActivo = i == widget.selectedIndex;
+                        final esActivo = i == _indiceVisible;
                         return SizedBox(
                           width: anchoSlot,
                           child: Column(
@@ -215,8 +229,8 @@ class _YummyNavBarState extends State<YummyNavBar>
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 180),
                         child: Icon(
-                          widget.activeIcons[widget.selectedIndex],
-                          key: ValueKey(widget.selectedIndex),
+                          widget.activeIcons[_indiceVisible],
+                          key: ValueKey(_indiceVisible),
                           size: 22,
                           color: Colors.white,
                         ),
