@@ -348,13 +348,13 @@ class PdfExportService {
     ];
   }
 
-  /// Informe completo de Pináculo.
+  /// Informe de Pináculo.
   ///
-  /// Página 1: el rombo A–O, las tres reglas del método y la síntesis.
-  /// Página 2: las 15 casillas con su desglose y, a continuación, una ficha
-  /// por cada número que aparece en el cuadro con grupo, planeta, palabra
-  /// clave, punto débil, ángel, voz del miedo, **dones y sombras completos**
-  /// (los mismos textos del `Formato Pinaculo.xlsx`) y el cierre de retos.
+  /// Página 1: el rombo A–O y la línea principal (A, B, C, D) con su ficha
+  /// completa: grupo, planeta, palabra clave, punto débil, ángel, voz del miedo,
+  /// dones y sombras (los textos de `Formato Pinaculo.xlsx`).
+  /// Página 2: el resto del rombo en filas de resumen (arriba en positivo,
+  /// abajo los retos), los retos en palabras y el cierre.
   static Future<PdfGenerado> buildPinnaclesPdf({
     required CuadroPinaculo cuadro,
     String? nombre,
@@ -366,16 +366,7 @@ class PdfExportService {
         : nombre.trim();
     final f = cuadro.fecha;
 
-    // Un bloque por número distinto del cuadro, en el orden en que se lee el
-    // rombo: base, positivo y negativo (así no se repite el texto cinco veces).
-    final Map<int, List<PosicionPinaculo>> porNumero = <int, List<PosicionPinaculo>>{};
-    for (final p in cuadro.todas) {
-      porNumero.putIfAbsent(p.numero, () => <PosicionPinaculo>[]).add(p);
-    }
-    final orden = porNumero.keys.toList(growable: false);
-
     final rojo = const PdfColor.fromInt(0xFF8C2F2F);
-    final rojoSuave = const PdfColor.fromInt(0xFFFBF0F0);
 
     pw.Document construir(double s) {
       final doc = pw.Document();
@@ -487,54 +478,9 @@ class PdfExportService {
             ],
           );
 
-      pw.Widget regla(String n, String texto) => pw.Container(
-            margin: pw.EdgeInsets.only(bottom: 4 * s),
-            child: pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Container(
-                  width: 14 * s,
-                  height: 14 * s,
-                  alignment: pw.Alignment.center,
-                  decoration: pw.BoxDecoration(shape: pw.BoxShape.circle, color: _purpuraOscuro),
-                  child: pw.Text(n, style: pw.TextStyle(fontSize: 8 * s, fontWeight: pw.FontWeight.bold, color: PdfColors.white)),
-                ),
-                pw.SizedBox(width: 6 * s),
-                pw.Expanded(
-                  child: pw.Text(_textoPdf(texto),
-                      style: pw.TextStyle(fontSize: 8.8 * s, lineSpacing: 2.1 * s, color: PdfColors.grey800)),
-                ),
-              ],
-            ),
-          );
-
-      pw.Widget hero(String etiqueta, int numero, String detalle, PdfColor color) => pw.Container(
-            height: 64 * s,
-            margin: pw.EdgeInsets.only(right: 5 * s),
-            padding: pw.EdgeInsets.symmetric(vertical: 6 * s, horizontal: 4 * s),
-            decoration: pw.BoxDecoration(
-              color: _fondoCard,
-              border: pw.Border(top: pw.BorderSide(color: color, width: 2)),
-            ),
-            child: pw.Column(
-              mainAxisAlignment: pw.MainAxisAlignment.center,
-              children: [
-                pw.Text('$numero',
-                    style: pw.TextStyle(fontSize: 20 * s, height: 1, fontWeight: pw.FontWeight.bold, color: color)),
-                pw.SizedBox(height: 2 * s),
-                pw.Text(_textoPdf(etiqueta.toUpperCase()),
-                    textAlign: pw.TextAlign.center,
-                    style: pw.TextStyle(fontSize: 7 * s, fontWeight: pw.FontWeight.bold, color: _purpuraOscuro, letterSpacing: 0.4)),
-                pw.SizedBox(height: 2 * s),
-                pw.Text(_textoPdf(detalle),
-                    textAlign: pw.TextAlign.center,
-                    style: pw.TextStyle(fontSize: 7 * s, color: PdfColors.grey700)),
-              ],
-            ),
-          );
-
-      pw.Widget filaCasilla(PosicionPinaculo p) => pw.Container(
-            padding: pw.EdgeInsets.symmetric(vertical: 2.8 * s, horizontal: 5 * s),
+      // Fila compacta para el resto del rombo: letra, número y qué es.
+      pw.Widget filaResumen(PosicionPinaculo p) => pw.Container(
+            padding: pw.EdgeInsets.symmetric(vertical: 2.6 * s, horizontal: 5 * s),
             decoration: const pw.BoxDecoration(
               border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey300, width: 0.5)),
             ),
@@ -544,11 +490,11 @@ class PdfExportService {
                 pw.SizedBox(
                   width: 13 * s,
                   child: pw.Text(p.letra,
-                      style: pw.TextStyle(fontSize: 9.4 * s, fontWeight: pw.FontWeight.bold, color: _purpura)),
+                      style: pw.TextStyle(fontSize: 9.2 * s, fontWeight: pw.FontWeight.bold, color: _purpura)),
                 ),
                 pw.Container(
-                  width: 20 * s,
-                  height: 20 * s,
+                  width: 19 * s,
+                  height: 19 * s,
                   alignment: pw.Alignment.center,
                   decoration: pw.BoxDecoration(
                     shape: pw.BoxShape.circle,
@@ -556,24 +502,15 @@ class PdfExportService {
                     border: pw.Border.all(color: p.esMaestro ? _dorado : _purpura, width: 1),
                   ),
                   child: pw.Text('${p.numero}',
-                      style: pw.TextStyle(fontSize: 9.2 * s, fontWeight: pw.FontWeight.bold, color: _purpuraOscuro)),
+                      style: pw.TextStyle(fontSize: 9 * s, fontWeight: pw.FontWeight.bold, color: _purpuraOscuro)),
                 ),
                 pw.SizedBox(width: 7 * s),
-                pw.SizedBox(
-                  width: 112 * s,
-                  child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      pw.Text(_textoPdf(p.nombreFormato),
-                          style: pw.TextStyle(fontSize: 9 * s, fontWeight: pw.FontWeight.bold, color: PdfColors.grey800)),
-                      pw.Text(_textoPdf(p.titulo),
-                          style: pw.TextStyle(fontSize: 7.2 * s, color: PdfColors.grey600)),
-                    ],
-                  ),
-                ),
                 pw.Expanded(
-                  child: pw.Text(_textoPdf(p.desglose),
-                      style: pw.TextStyle(fontSize: 8.4 * s, color: PdfColors.grey700)),
+                  child: pw.Text(
+                      _textoPdf(p.titulo.toLowerCase() == p.nombreFormato.toLowerCase()
+                          ? p.nombreFormato
+                          : '${p.nombreFormato}  ·  ${p.titulo}'),
+                      style: pw.TextStyle(fontSize: 8.6 * s, color: PdfColors.grey800)),
                 ),
               ],
             ),
@@ -633,78 +570,69 @@ class PdfExportService {
         ];
       }
 
-      List<pw.Widget> ficha(int numero) {
-        final info = numerosPinaculo[numero];
-        final sitios = porNumero[numero] ?? const <PosicionPinaculo>[];
-        final maestro = numero == 11 || numero == 22 || numero == 33;
-        final base = numero == 11
-            ? 2
-            : numero == 22
-                ? 4
-                : numero == 33
-                    ? 6
-                    : numero;
+      // Ficha profunda de una sola casilla de la línea principal (A, B, C o D).
+      List<pw.Widget> fichaPrincipal(String letra) {
+        final p = cuadro.porLetra(letra);
+        final info = numerosPinaculo[p.numero];
+        const roles = <String, String>{
+          'A': 'Karma · el mes',
+          'B': 'Alma · el día',
+          'C': 'Vidas pasadas · el año',
+          'D': 'Misión · la suma de los tres',
+        };
+        final rol = roles[letra] ?? '';
+        final maestro = p.numero == 11 || p.numero == 22 || p.numero == 33;
         final color = maestro ? _dorado : _purpura;
         final dones = _limpiarLista(info?.dones ?? const <String>[]);
         final sombras = _limpiarLista(info?.sombras ?? const <String>[]);
-        final donde = sitios
-            .map((p) => '${p.letra} · ${_textoPdf(p.nombreFormato)}${p.letra.codeUnitAt(0) >= 0x4B ? ' (neg.)' : ' (pos.)'}')
-            .join('     ');
         final sello = [info?.sello ?? '', info?.palabraClave ?? '']
             .where((e) => e.trim().isNotEmpty)
             .join('   ·   ');
         return [
           pw.Container(
-            margin: pw.EdgeInsets.only(top: 6 * s, bottom: 5 * s),
+            margin: pw.EdgeInsets.only(top: 7 * s, bottom: 5 * s),
             padding: pw.EdgeInsets.fromLTRB(9 * s, 7 * s, 9 * s, 7 * s),
             decoration: pw.BoxDecoration(
               color: _fondoCard,
               border: pw.Border(left: pw.BorderSide(color: color, width: 3)),
             ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
+            child: pw.Row(
               children: [
-                pw.Row(
-                  children: [
-                    pw.Container(
-                      width: 34 * s,
-                      height: 34 * s,
-                      alignment: pw.Alignment.center,
-                      decoration: pw.BoxDecoration(
-                        shape: pw.BoxShape.circle,
-                        color: PdfColors.white,
-                        border: pw.Border.all(color: color, width: 1.4),
-                      ),
-                      child: pw.Text('$numero',
-                          style: pw.TextStyle(fontSize: 15 * s, fontWeight: pw.FontWeight.bold, color: color)),
-                    ),
-                    pw.SizedBox(width: 8 * s),
-                    pw.Expanded(
-                      child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text(_textoPdf((info?.titulo ?? 'Reto').toUpperCase()),
-                              style: pw.TextStyle(fontSize: 10.4 * s, fontWeight: pw.FontWeight.bold, color: _purpuraOscuro, letterSpacing: 0.5)),
-                          if (sello.isNotEmpty) ...[
-                            pw.SizedBox(height: 1 * s),
-                            pw.Text(_textoPdf(sello),
-                                style: pw.TextStyle(fontSize: 8.2 * s, color: PdfColors.grey700)),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
+                pw.Container(
+                  width: 38 * s,
+                  height: 38 * s,
+                  alignment: pw.Alignment.center,
+                  decoration: pw.BoxDecoration(
+                    shape: pw.BoxShape.circle,
+                    color: PdfColors.white,
+                    border: pw.Border.all(color: color, width: 1.4),
+                  ),
+                  child: pw.Text('${p.numero}',
+                      style: pw.TextStyle(fontSize: 17 * s, fontWeight: pw.FontWeight.bold, color: color)),
                 ),
-                if (donde.isNotEmpty) ...[
-                  pw.SizedBox(height: 4 * s),
-                  pw.Text('Aparece en: $donde',
-                      style: pw.TextStyle(fontSize: 7.8 * s, fontWeight: pw.FontWeight.bold, color: _purpura)),
-                ],
-                if (maestro) ...[
-                  pw.SizedBox(height: 2.5 * s),
-                  pw.Text('Número maestro: arriba se conserva el $numero; abajo vibra en $base.',
-                      style: pw.TextStyle(fontSize: 7.8 * s, color: PdfColors.grey700)),
-                ],
+                pw.SizedBox(width: 9 * s),
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(_textoPdf('$letra  ·  ${p.nombreFormato}'),
+                          style: pw.TextStyle(fontSize: 11.4 * s, fontWeight: pw.FontWeight.bold, color: _purpuraOscuro, letterSpacing: 0.6)),
+                      pw.SizedBox(height: 1.4 * s),
+                      pw.Text(_textoPdf(rol),
+                          style: pw.TextStyle(fontSize: 8 * s, fontWeight: pw.FontWeight.bold, color: _purpura)),
+                      if (sello.isNotEmpty) ...[
+                        pw.SizedBox(height: 1.4 * s),
+                        pw.Text(_textoPdf(sello),
+                            style: pw.TextStyle(fontSize: 8.2 * s, color: PdfColors.grey700)),
+                      ],
+                      if (maestro) ...[
+                        pw.SizedBox(height: 1.4 * s),
+                        pw.Text('Número maestro: aquí se conserva el ${p.numero}.',
+                            style: pw.TextStyle(fontSize: 7.6 * s, color: PdfColors.grey600)),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -741,7 +669,7 @@ class PdfExportService {
             ),
           );
 
-      // Página 1: el cuadro, las reglas y la síntesis.
+      // Página 1: el cuadro y la línea principal A-D explicada a fondo.
       doc.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
@@ -754,68 +682,46 @@ class PdfExportService {
             pw.SizedBox(height: 4 * s),
             nota('Arriba (+): lo que ya tienes, tu ángel. Abajo (-): la misma energía en sombra, la voz del miedo.'),
             pw.SizedBox(height: 11 * s),
-            tituloBloque('LAS TRES REGLAS DEL MÉTODO'),
-            pw.SizedBox(height: 5 * s),
-            regla('1', 'Día, mes y año se reducen por separado y después se suman. Cada casilla muestra su cuenta en el desglose.'),
-            regla('2', 'Arriba (+), los maestros 11, 22 y 33 se conservan tal como salen.'),
-            regla('3', 'Abajo (-), el maestro baja a su base (11 a 2, 22 a 4, 33 a 6) y todo se reduce a un dígito; el 0 significa que están todos los retos a la vez.'),
-            pw.SizedBox(height: 11 * s),
-            tituloBloque('TU SÍNTESIS'),
-            pw.SizedBox(height: 6 * s),
-            pw.Row(
-              children: [
-                pw.Expanded(child: hero('Misión (D)', cuadro.mision, cuadro.porLetra('D').titulo, _purpura)),
-                pw.Expanded(child: hero('Pareja (J)', cuadro.pareja, cuadro.porLetra('J').titulo, _purpura)),
-                pw.Expanded(child: hero('Angelito (I)', cuadro.intuicion, 'intuición positiva', _dorado)),
-                pw.Expanded(child: hero('Diablito (O)', cuadro.intuicionNegativa, 'intuición negativa', rojo)),
-              ],
+            tituloBloque('LA LÍNEA PRINCIPAL · A, B, C, D'),
+            pw.SizedBox(height: 4 * s),
+            pw.Text(
+              _textoPdf('Las cuatro casillas que salen directas de tu fecha de nacimiento. Son las que '
+                  'sostienen todo el rombo: el resto son combinaciones de estas.'),
+              style: pw.TextStyle(fontSize: 8.8 * s, lineSpacing: 2.4 * s, color: PdfColors.grey800),
             ),
-            pw.Container(
-              margin: pw.EdgeInsets.only(top: 7 * s),
-              padding: pw.EdgeInsets.symmetric(vertical: 6 * s, horizontal: 7 * s),
-              decoration: pw.BoxDecoration(
-                color: rojoSuave,
-                border: pw.Border(left: pw.BorderSide(color: rojo, width: 2.4)),
-              ),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text('LOS CUATRO RETOS (K, L, M, N)',
-                      style: pw.TextStyle(fontSize: 7.6 * s, fontWeight: pw.FontWeight.bold, color: rojo, letterSpacing: 0.7)),
-                  pw.SizedBox(height: 3 * s),
-                  for (final letra in const ['K', 'L', 'M', 'N'])
-                    pw.Text(
-                      _textoPdf('$letra · ${cuadro.paraLetra(letra)} - '
-                          '${cuadro.paraLetra(letra) == 0 ? 'Todos los retos' : (nombreReto[cuadro.paraLetra(letra)] ?? '')}'),
-                      style: pw.TextStyle(fontSize: 8.4 * s, color: PdfColors.grey800),
-                    ),
-                ],
-              ),
-            ),
-            if (cuadro.retos.contains(0)) ...[
-              pw.SizedBox(height: 3 * s),
-              nota(retoCero),
-            ],
+            for (final letra in const ['A', 'B', 'C', 'D']) ...fichaPrincipal(letra),
           ],
         ),
       );
 
-      // Página 2 y siguientes: las 15 casillas y las fichas completas.
+      // Página 2 y siguientes: el resto del rombo en resumen y el cierre.
       doc.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
           margin: margen,
           footer: footer,
           build: (ctx) => [
-            tituloBloque('LAS 15 CASILLAS · CÓMO SE CALCULA CADA UNA'),
-            pw.SizedBox(height: 5 * s),
-            for (final p in cuadro.todas) filaCasilla(p),
-            pw.SizedBox(height: 12 * s),
-            tituloBloque('TUS NÚMEROS, CON TODO SU SIGNIFICADO'),
-            pw.SizedBox(height: 2 * s),
-            nota('Un bloque por número distinto del cuadro, con el texto completo del formato: dones, sombras, ángel y voz del miedo.'),
-            for (final numero in orden) ...ficha(numero),
+            tituloBloque('EL RESTO DEL ROMBO'),
+            pw.SizedBox(height: 4 * s),
+            nota('Solo el número y su nombre: todas estas casillas se leen con el mismo criterio. '
+                'La mitad de arriba es tu ángel en positivo; la de abajo, la misma energía en sombra, el reto.'),
+            pw.SizedBox(height: 7 * s),
+            pw.Text('ARRIBA · LO QUE YA ESTÁ DISPONIBLE',
+                style: pw.TextStyle(fontSize: 8 * s, fontWeight: pw.FontWeight.bold, color: _purpura, letterSpacing: 0.9)),
+            pw.SizedBox(height: 3 * s),
+            for (final p in cuadro.todas)
+              if (!const ['A', 'B', 'C', 'D'].contains(p.letra) && p.letra.codeUnitAt(0) < 0x4B) filaResumen(p),
             pw.SizedBox(height: 10 * s),
+            pw.Text('ABAJO · LOS RETOS',
+                style: pw.TextStyle(fontSize: 8 * s, fontWeight: pw.FontWeight.bold, color: rojo, letterSpacing: 0.9)),
+            pw.SizedBox(height: 3 * s),
+            for (final p in cuadro.todas)
+              if (p.letra.codeUnitAt(0) >= 0x4B) filaResumen(p),
+            if (cuadro.retos.contains(0)) ...[
+              pw.SizedBox(height: 4 * s),
+              nota(retoCero),
+            ],
+            pw.SizedBox(height: 12 * s),
             tituloBloque('LOS RETOS, EN PALABRAS'),
             pw.SizedBox(height: 4 * s),
             for (final letra in const ['K', 'L', 'M', 'N'])

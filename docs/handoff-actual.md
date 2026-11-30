@@ -18,6 +18,8 @@
 - Detalle del método: `docs/numerologia-pinaculos.md`
 
 ## Últimos Cambios (commiteados)
+- v2.9.1 — PDF recortado: fuera las 3 reglas y la tabla de las 15 casillas; A–D a fondo y el resto del rombo en resumen
+- v2.9.0 — Pináculo con nombre de la persona y Pináculos guardados
 - v2.7.2 — arrastre del bead del nav sin zona muerta
 - v2.7.0 — rediseño visual tipo Yummy (5 patrones de animación)
 - v2.6.0 — segunda pasada del rediseño
@@ -28,7 +30,7 @@
 ## Funcionalidades Completadas
 1. Línea de Vida con tabla pitagórica estándar (A=1..Z=8, Ñ=5), 22→0 El Loco
 2. Números personales y Pináculo (15 posiciones A–O) con ficha completa por número
-3. Exportación a PDF de Pináculo completo (rombo, 15 casillas, ficha por número, cierre)
+3. Exportación a PDF: rombo, **línea principal A–D a fondo** y el resto del rombo en filas de resumen + cierre (sin las reglas del método ni la tabla de las 15 casillas)
 4. Pináculos guardados: cada consulta se guarda con nombre y fecha (tabla `pinaculos_guardados`, DB v5), se reabre en un toque y se puede reexportar el PDF o borrar
 4. 5 paletas de color + acento dorado fijo #FFD700
 5. Actualización en app desde GitHub Releases (auto-check, banner, diálogo con progreso)

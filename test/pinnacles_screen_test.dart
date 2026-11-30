@@ -15,6 +15,15 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   });
 
+  // La base es la misma para todas las pruebas del proceso: si otra prueba
+  // dejó un perfil o un guardado, la pantalla arranca con fecha y este test
+  // deja de ver el estado vacío.
+  setUp(() async {
+    final db = await DatabaseService.database;
+    await db.delete('perfiles');
+    await db.delete('pinaculos_guardados');
+  });
+
   testWidgets('PinnaclesScreen arranca sin perfil y ofrece elegir fecha',
       (tester) async {
     await tester.runAsync(() async {
