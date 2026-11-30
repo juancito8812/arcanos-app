@@ -7,7 +7,7 @@ import 'package:arcanos_mayores/services/pdf_export_service.dart';
 import 'package:arcanos_mayores/services/pinnacles.dart';
 import 'package:arcanos_mayores/theme.dart';
 
-/// Módulo Pináculos: el cuadro de 15 posiciones (A–O) que sale de la fecha
+/// Módulo Pináculo: el cuadro de 15 posiciones (A–O) que sale de la fecha
 /// de nacimiento, con la mitad positiva (+) y la negativa (−).
 /// Segunda tarjeta de la sección Numerología.
 class PinnaclesScreen extends StatefulWidget {
@@ -20,11 +20,20 @@ class PinnaclesScreen extends StatefulWidget {
 class _PinnaclesScreenState extends State<PinnaclesScreen> {
   DateTime? _fecha;
   String? _nombre;
+  final TextEditingController _nombreCtrl = TextEditingController();
+  List<Map<String, dynamic>> _guardados = const [];
 
   @override
   void initState() {
     super.initState();
     _cargarPerfil();
+    _cargarGuardados();
+  }
+
+  @override
+  void dispose() {
+    _nombreCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _cargarPerfil() async {
@@ -34,8 +43,83 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
       if (perfiles.isNotEmpty) {
         _fecha = DateTime.parse(perfiles.first['fechaNacimiento'] as String);
         _nombre = perfiles.first['nombre'] as String?;
+        if (_nombreCtrl.text.isEmpty && (_nombre?.trim().isNotEmpty ?? false)) {
+          _nombreCtrl.text = _nombre!;
+        }
       }
     });
+  }
+
+  Future<void> _cargarGuardados() async {
+    final lista = await DatabaseService.obtenerPinaculosGuardados();
+    if (!mounted) return;
+    setState(() => _guardados = lista);
+  }
+
+  /// Guarda nombre + fecha. El cuadro no se guarda: es determinista y se
+  /// recalcula al abrirlo, así un cambio del formato no deja datos viejos.
+  Future<void> _guardar() async {
+    final fecha = _fecha;
+    if (fecha == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final nombre = _nombreCtrl.text.trim();
+    final etiqueta = nombre.isEmpty ? 'Sin nombre' : nombre;
+    await DatabaseService.guardarPinaculoGuardado({
+      'nombre': etiqueta,
+      'fechaNacimiento': fecha.toIso8601String(),
+      'fechaCreacion': DateTime.now().toIso8601String(),
+    });
+    await _cargarGuardados();
+    if (!mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text('Pináculo guardado: $etiqueta')),
+    );
+  }
+
+  void _abrirGuardado(Map<String, dynamic> fila) {
+    final fecha = DateTime.tryParse((fila['fechaNacimiento'] as String?) ?? '');
+    if (fecha == null) return;
+    setState(() {
+      _fecha = fecha;
+      _nombre = (fila['nombre'] as String?) ?? '';
+      _nombreCtrl.text = _nombre!;
+    });
+  }
+
+  Future<void> _borrarGuardado(Map<String, dynamic> fila) async {
+    final id = fila['id'] as int?;
+    if (id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Borrar Pináculo guardado'),
+        content: Text('¿Eliminar «${fila['nombre'] ?? 'Sin nombre'}»?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await DatabaseService.eliminarPinaculoGuardado(id);
+    await _cargarGuardados();
+  }
+
+  Future<void> _pdfDeGuardado(Map<String, dynamic> fila) async {
+    final fecha = DateTime.tryParse((fila['fechaNacimiento'] as String?) ?? '');
+    if (fecha == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await PdfExportService.sharePinnaclesPdf(
+        cuadro: Pinaculos.calcular(fecha),
+        nombre: (fila['nombre'] as String?) == 'Sin nombre' ? null : fila['nombre'] as String?,
+        fechaConsulta: DateTime.now(),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('No se pudo generar el PDF: $e')),
+      );
+    }
   }
 
   Future<void> _exportarPdf() async {
@@ -44,7 +128,7 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
     try {
       await PdfExportService.sharePinnaclesPdf(
         cuadro: _cuadro,
-        nombre: _nombre,
+        nombre: _nombreCtrl.text.trim().isEmpty ? null : _nombreCtrl.text.trim(),
         fechaConsulta: DateTime.now(),
       );
     } catch (e) {
@@ -69,9 +153,23 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
     return Scaffold(
-      appBar: AppBar(title: const Text('Pináculos')),
+      appBar: AppBar(title: const Text('Pináculo')),
       body: _fecha == null
-          ? _SinFecha(onElegirFecha: _elegirFecha)
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SizedBox(height: 24),
+                _SinFecha(onElegirFecha: _elegirFecha),
+                const SizedBox(height: 16),
+                _GuardadosCard(
+                  guardados: _guardados,
+                  onAbrir: _abrirGuardado,
+                  onPdf: _pdfDeGuardado,
+                  onBorrar: _borrarGuardado,
+                  initiallyExpanded: true,
+                ),
+              ],
+            )
           : RefreshIndicator(
               onRefresh: _cargarPerfil,
               child: ListView(
@@ -86,6 +184,27 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                     'Día, mes y año se reducen por separado. Arriba los maestros '
                     '11, 22 y 33 se conservan; abajo se resta su base.',
                     style: TextStyle(fontSize: 12, height: 1.4, color: muted),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nombreCtrl,
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (v) => setState(() => _nombre = v),
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre para el informe',
+                      hintText: 'Nombre y apellido',
+                      helperText: 'Sale impreso en el PDF. No cambia el cálculo.',
+                      prefixIcon: Icon(Icons.person_outline),
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _GuardadosCard(
+                    guardados: _guardados,
+                    onAbrir: _abrirGuardado,
+                    onPdf: _pdfDeGuardado,
+                    onBorrar: _borrarGuardado,
                   ),
                   const SizedBox(height: 16),
                   _CuadroCard(fecha: _fecha!),
@@ -115,6 +234,12 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                     onPressed: _exportarPdf,
                     icon: const Icon(Icons.picture_as_pdf),
                     label: const Text('Exportar PDF completo'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _guardar,
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    label: const Text('Guardar este Pináculo'),
                   ),
                   const SizedBox(height: 20),
                   const _LeyendaPosiciones(),
@@ -762,6 +887,102 @@ class _LeyendaPosiciones extends StatelessWidget {
   }
 }
 
+/// Lista de Pináculos guardados: abrir, exportar el PDF o borrar.
+class _GuardadosCard extends StatelessWidget {
+  final List<Map<String, dynamic>> guardados;
+  final void Function(Map<String, dynamic>) onAbrir;
+  final void Function(Map<String, dynamic>) onPdf;
+  final void Function(Map<String, dynamic>) onBorrar;
+  final bool initiallyExpanded;
+
+  const _GuardadosCard({
+    required this.guardados,
+    required this.onAbrir,
+    required this.onPdf,
+    required this.onBorrar,
+    this.initiallyExpanded = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+      ),
+      child: ExpansionTile(
+        initiallyExpanded: initiallyExpanded,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        leading: Icon(
+          Icons.bookmarks_outlined,
+          color: guardados.isEmpty ? muted : AppTheme.goldAccent,
+        ),
+        title: const Text(
+          'Pináculos guardados',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          guardados.isEmpty
+              ? 'Todavía no has guardado ninguno'
+              : '${guardados.length} ${guardados.length == 1 ? 'guardado' : 'guardados'}',
+          style: TextStyle(fontSize: 12, color: muted),
+        ),
+        children: [
+          if (guardados.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                'Con el cuadro en pantalla toca «Guardar este Pináculo» y quedará aquí '
+                'con su nombre y su fecha, listo para volver a exportar el PDF.',
+                style: TextStyle(fontSize: 12, height: 1.4, color: muted),
+              ),
+            )
+          else
+            for (final fila in guardados)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.person_outline, size: 20),
+                title: Text(
+                  (fila['nombre'] as String?) ?? 'Sin nombre',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  _fechaTexto(fila),
+                  style: TextStyle(fontSize: 11.5, color: muted),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Exportar PDF',
+                      onPressed: () => onPdf(fila),
+                      icon: const Icon(Icons.picture_as_pdf, size: 20),
+                    ),
+                    IconButton(
+                      tooltip: 'Borrar',
+                      onPressed: () => onBorrar(fila),
+                      icon: const Icon(Icons.delete_outline, size: 20),
+                    ),
+                  ],
+                ),
+                onTap: () => onAbrir(fila),
+              ),
+        ],
+      ),
+    );
+  }
+
+  static String _fechaTexto(Map<String, dynamic> fila) {
+    final nacimiento = DateTime.tryParse((fila['fechaNacimiento'] as String?) ?? '');
+    final creado = DateTime.tryParse((fila['fechaCreacion'] as String?) ?? '');
+    final n = nacimiento == null ? '—' : DateFormat('dd/MM/yyyy').format(nacimiento);
+    if (creado == null) return 'Nacimiento: $n';
+    return 'Nacimiento: $n · guardado el ${DateFormat('dd/MM/yyyy').format(creado)}';
+  }
+}
+
 class _SinFecha extends StatelessWidget {
   final VoidCallback onElegirFecha;
 
@@ -775,7 +996,7 @@ class _SinFecha extends StatelessWidget {
         children: [
           Icon(Icons.auto_awesome, size: 48, color: AppTheme.goldAccent.withValues(alpha: 0.7)),
           const SizedBox(height: 12),
-          const Text('Pináculos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          const Text('Pináculo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 32),

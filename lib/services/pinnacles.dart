@@ -1,6 +1,6 @@
 import '../data/pinnacles_data.dart';
 
-/// Pináculos: cuadro de 15 posiciones (A–O) calculado con la fecha de
+/// Pináculo: cuadro de 15 posiciones (A–O) calculado con la fecha de
 /// nacimiento, según el método de Numerana 777 (Ana Dorotea) y el nombre que
 /// cada posición tiene en el `Formato Pinaculo.xlsx`.
 ///

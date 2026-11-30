@@ -1,4 +1,4 @@
-/// Contenido interpretativo del módulo Pináculos.
+/// Contenido interpretativo del módulo Pináculo.
 ///
 /// Fuente: `Formato Pinaculo.xlsx` (hoja por número, del 1 al 33). Cada número
 /// trae su ficha completa —grupo, planeta, palabra clave y punto débil— y dos

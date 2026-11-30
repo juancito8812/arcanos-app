@@ -1,4 +1,4 @@
-# Numerología · Pináculos
+# Numerología · Pináculo
 
 Segunda tarjeta del módulo Numerología (la primera es Números Personales).
 Se calcula solo con la **fecha de nacimiento** y sigue el cuadro de 15

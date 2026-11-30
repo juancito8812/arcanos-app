@@ -319,7 +319,7 @@ class PdfExportService {
     ['M', 'N'],
   ];
 
-  /// Comparte (o guarda) el informe completo de Pináculos.
+  /// Comparte (o guarda) el informe completo de Pináculo.
   static Future<void> sharePinnaclesPdf({
     required CuadroPinaculo cuadro,
     String? nombre,
@@ -330,7 +330,11 @@ class PdfExportService {
       nombre: nombre,
       fechaConsulta: fechaConsulta,
     );
-    await _shareBytes(pdf.bytes, 'pinaculos.pdf', texto: 'Numerologia - Pinaculos');
+    final limpio = (nombre ?? '').trim();
+    final archivo = limpio.isEmpty
+        ? 'pinaculo.pdf'
+        : 'pinaculo-${limpio.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '')}.pdf';
+    await _shareBytes(pdf.bytes, archivo, texto: 'Numerologia - Pinaculo');
   }
 
   /// Quita los rótulos del formato («Don:», «Sombras:») y los textos vacíos:
@@ -344,7 +348,7 @@ class PdfExportService {
     ];
   }
 
-  /// Informe completo de Pináculos.
+  /// Informe completo de Pináculo.
   ///
   /// Página 1: el rombo A–O, las tres reglas del método y la síntesis.
   /// Página 2: las 15 casillas con su desglose y, a continuación, una ficha
@@ -386,7 +390,7 @@ class PdfExportService {
             ),
             child: pw.Column(
               children: [
-                pw.Text('NUMEROLOGÍA · PINÁCULOS',
+                pw.Text('NUMEROLOGÍA · PINÁCULO',
                     style: pw.TextStyle(fontSize: 19 * s, fontWeight: pw.FontWeight.bold, color: PdfColors.white, letterSpacing: 1.6)),
                 pw.SizedBox(height: 4 * s),
                 pw.Container(width: 54 * s, height: 2, color: _dorado),
@@ -731,7 +735,7 @@ class PdfExportService {
               children: [
                 pw.Text(_textoPdf(quien),
                     style: pw.TextStyle(fontSize: 8.6 * s, color: PdfColors.grey600)),
-                pw.Text('Numerología · Pináculos  ·  página ${ctx.pageNumber} de ${ctx.pagesCount}',
+                pw.Text('Numerología · Pináculo  ·  página ${ctx.pageNumber} de ${ctx.pagesCount}',
                     style: pw.TextStyle(fontSize: 8 * s, color: PdfColors.grey600)),
               ],
             ),
