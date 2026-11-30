@@ -37,7 +37,7 @@
 - `theme_provider.dart` — ChangeNotifier con paleta, modo, persistencia en SP
 - `constellation_service.dart` — Asignación de arcanos por numerología, detección de patrones transgeneracionales, interpretación IA
 - `pinnacles.dart` — Cuadro de Pináculos: 15 posiciones A–O, maestros 11/22/33 arriba y base abajo; expone `base`, `positivo`, `negativo`, `todas`, `porLetra`, `intuicion`, `mision` (= D), `pareja` (= J), `retos` (K–N), `intuicionNegativa` (= O)
-- `pdf_export_service.dart` — Exportación a PDF (Pináculos: 2 páginas)
+- `pdf_export_service.dart` — Exportación a PDF (Pináculo: informe de 9 páginas con nombre opcional en la cabecera)
 
 ### Pantallas principales
 - `home_screen.dart` — Grid con 6 módulos + Carta del Día + banner de actualización
@@ -49,7 +49,7 @@
 - `life_line/life_line_result_screen.dart` — Muestra 5 arcanos con imágenes
 - `numerology/destiny_matrix_screen.dart` — 8 posiciones con imágenes
 - `numerology/numerology_hub_screen.dart` — hub con Números Personales y Pináculos
-- `numerology/pinnacles_screen.dart` — rombo A–O con `CustomPaint`, ficha por número en pestañas (dones/sombras), leyenda de posiciones y export PDF
+- `numerology/pinnacles_screen.dart` — rombo A–O con `CustomPaint`, ficha por número en pestañas (dones/sombras), campo **Nombre para el informe** (solo sale en el PDF, no entra en el cálculo), leyenda de posiciones y export PDF
 - `settings/settings_screen.dart` — Versión, selector de paleta, API key (URL + modelo + key), actualización
 - `constellations/constellation_screen.dart` — 6 tabs: Qué es?, 3 Leyes, Genograma, Rueda, Frases, Patrones
 - `constellations/tabs/tab_genograma.dart` — Árbol genealógico con 3 generaciones, CRUD de miembros
@@ -99,10 +99,10 @@ Ver `docs/handoff-actual.md` para estado completo.
 App de PsicoTarot con línea de vida, matriz de destino, constelaciones familiares (v2), carta diaria, biblioteca de 78 arcanos, IA configurable.
 
 ### Estado
-- Versión: `2.8.0+20800` (pubspec.yaml)
+- Versión: `2.8.2+20802` (pubspec.yaml)
 - Rama: `master`
-- Última release: `v2.8.0` (Pináculos con el Formato Pinaculo.xlsx)
-- Tags: `v2.2.2`, `v2.3.0`, `v2.4.1`, `v2.5.0`, `v2.5.1`, `v2.6.0`, `v2.7.0`, `v2.7.1`, `v2.7.2`, `v2.8.0`
+- Última release: `v2.8.1` (PDF de Pináculo completo)
+- Tags: `v2.2.2`, `v2.3.0`, `v2.4.1`, `v2.5.0`, `v2.5.1`, `v2.6.0`, `v2.7.0`, `v2.7.1`, `v2.7.2`, `v2.8.0`, `v2.8.1`
 
 ### Progress
 - **v2.8.0** — Pináculos usa el `Formato Pinaculo.xlsx`: ficha por número en la UI, nombres de casilla A–O, cálculo corregido (misión = D, pareja = J, 4 retos + intuición negativa) y PDF de 2 páginas. Datos en `lib/data/pinnacles_data.dart`, generados por `scripts/gen_pin_data.py`

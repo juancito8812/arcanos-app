@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _Pagina(
       emoji: '🔢',
       titulo: 'Numerología\nque habla de ti',
-      subtitulo: 'Pináculos, matriz de destino y números personales.',
+      subtitulo: 'Pináculo, matriz de destino y números personales.',
       colores: [Color(0xFF6D3FD1), Color(0xFF22143F)],
     ),
     _Pagina(

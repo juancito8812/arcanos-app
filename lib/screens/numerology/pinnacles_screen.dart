@@ -7,7 +7,7 @@ import 'package:arcanos_mayores/services/pdf_export_service.dart';
 import 'package:arcanos_mayores/services/pinnacles.dart';
 import 'package:arcanos_mayores/theme.dart';
 
-/// Módulo Pináculos: el cuadro de 15 posiciones (A–O) que sale de la fecha
+/// Módulo Pináculo: el cuadro de 15 posiciones (A–O) que sale de la fecha
 /// de nacimiento, con la mitad positiva (+) y la negativa (−).
 /// Segunda tarjeta de la sección Numerología.
 class PinnaclesScreen extends StatefulWidget {
@@ -20,11 +20,18 @@ class PinnaclesScreen extends StatefulWidget {
 class _PinnaclesScreenState extends State<PinnaclesScreen> {
   DateTime? _fecha;
   String? _nombre;
+  final TextEditingController _nombreCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _cargarPerfil();
+  }
+
+  @override
+  void dispose() {
+    _nombreCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _cargarPerfil() async {
@@ -34,6 +41,9 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
       if (perfiles.isNotEmpty) {
         _fecha = DateTime.parse(perfiles.first['fechaNacimiento'] as String);
         _nombre = perfiles.first['nombre'] as String?;
+        if (_nombreCtrl.text.isEmpty && (_nombre?.trim().isNotEmpty ?? false)) {
+          _nombreCtrl.text = _nombre!;
+        }
       }
     });
   }
@@ -69,7 +79,7 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
     return Scaffold(
-      appBar: AppBar(title: const Text('Pináculos')),
+      appBar: AppBar(title: const Text('Pináculo')),
       body: _fecha == null
           ? _SinFecha(onElegirFecha: _elegirFecha)
           : RefreshIndicator(
@@ -86,6 +96,20 @@ class _PinnaclesScreenState extends State<PinnaclesScreen> {
                     'Día, mes y año se reducen por separado. Arriba los maestros '
                     '11, 22 y 33 se conservan; abajo se resta su base.',
                     style: TextStyle(fontSize: 12, height: 1.4, color: muted),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nombreCtrl,
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (v) => setState(() => _nombre = v),
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre para el informe',
+                      hintText: 'Nombre y apellido',
+                      helperText: 'Sale impreso en el PDF. No cambia el cálculo.',
+                      prefixIcon: Icon(Icons.person_outline),
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _CuadroCard(fecha: _fecha!),
@@ -775,7 +799,7 @@ class _SinFecha extends StatelessWidget {
         children: [
           Icon(Icons.auto_awesome, size: 48, color: AppTheme.goldAccent.withValues(alpha: 0.7)),
           const SizedBox(height: 12),
-          const Text('Pináculos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          const Text('Pináculo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 32),

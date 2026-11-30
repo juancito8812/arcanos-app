@@ -9,7 +9,7 @@ App Flutter de PsicoTarot basada en los 78 Arcanos del Tarot de Marseille unific
 - **Tiradas de Tarot** — 5 tipos: 3 Cartas, Tríada Vida Pasada, Viaje Vidas Pasadas, Constelación Familiar, Árbol Genealógico. Animaciones de revelación y lectura con IA
 - **Arreglos Numéricos** — 8 análisis: Relación Nuclear, Factor Espejo/Cobel, Arreglo de Maya, Consciencia, Trampas de Maya, Polaridad, Tríos, 4 niveles de 5
 - **Matriz del Destino** — Cálculo de 8 posiciones numerológicas
-- **Pináculos** — Rombo de 15 posiciones (A–O) con la ficha completa de cada número: grupo, planeta, palabra clave, punto débil, dones y sombras; exportación a un PDF completo (rombo, tabla de las 15 casillas, ficha por número y cierre «en una frase»)
+- **Pináculo** — Rombo de 15 posiciones (A–O) con la ficha completa de cada número: grupo, planeta, palabra clave, punto débil, dones y sombras; exportación a un PDF completo (rombo, tabla de las 15 casillas, ficha por número y cierre «en una frase») con el **nombre de la persona impreso** en la cabecera, sin que afecte al cálculo
 - **Constelaciones Familiares** — 3 principios (Pertenencia, Orden, Equilibrio), rueda de 7 arcanos con animación, secretos familiares, frases sanadoras
 - **Regresiones** — Guía interactiva de regresión
 - **Carta del Día** — Banner diario con o sin perfil
@@ -78,7 +78,7 @@ Basado en el manual "Formación de PsicoTarot Personal, Transpersonal y Sistémi
 4. **REALIZACIÓN**: YO + MENTE → reducción
 5. **SÍNTESIS**: Suma de los 4 anteriores → reducción teosófica
 
-## Metodología Pináculos
+## Metodología Pináculo
 
 Sacada del método de Numerana 777 y del formato de casillas `docs/pinaculo/Formato Pinaculo.xlsx`:
 

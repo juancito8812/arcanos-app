@@ -6,7 +6,7 @@ import 'package:arcanos_mayores/theme.dart';
 
 /// Sección Numerología: dos tarjetas de entrada, una por módulo.
 /// 1) Números Personales — Número de Vida y Año Personal.
-/// 2) Pináculos — los 4 ciclos de vida y los retos por fecha de nacimiento.
+/// 2) Pináculo — los 4 ciclos de vida y los retos por fecha de nacimiento.
 class NumerologyHubScreen extends StatelessWidget {
   const NumerologyHubScreen({super.key});
 
@@ -30,7 +30,7 @@ class NumerologyHubScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _Tarjeta(
             icono: Icons.timeline,
-            titulo: 'Pináculos',
+            titulo: 'Pináculo',
             detalle: 'Los 4 ciclos de tu vida desde la fecha de nacimiento, '
                 'con sus edades, su energía y los retos de cada etapa.',
             onTap: () => Navigator.push(
