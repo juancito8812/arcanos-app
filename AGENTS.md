@@ -36,6 +36,7 @@
 - `ai_service.dart` — API key desde flutter_secure_storage, base URL y modelo desde SP
 - `theme_provider.dart` — ChangeNotifier con paleta, modo, persistencia en SP
 - `constellation_service.dart` — Asignación de arcanos por numerología, detección de patrones transgeneracionales, interpretación IA
+- `pinaculos_guardados` (SQLite v5) — consultas guardadas: nombre + fecha, el cuadro se recalcula al abrirlas
 - `pinnacles.dart` — Cuadro de Pináculos: 15 posiciones A–O, maestros 11/22/33 arriba y base abajo; expone `base`, `positivo`, `negativo`, `todas`, `porLetra`, `intuicion`, `mision` (= D), `pareja` (= J), `retos` (K–N), `intuicionNegativa` (= O)
 - `pdf_export_service.dart` — Exportación a PDF (Pináculo: informe de 9 páginas con nombre opcional en la cabecera)
 
@@ -99,7 +100,7 @@ Ver `docs/handoff-actual.md` para estado completo.
 App de PsicoTarot con línea de vida, matriz de destino, constelaciones familiares (v2), carta diaria, biblioteca de 78 arcanos, IA configurable.
 
 ### Estado
-- Versión: `2.8.2+20802` (pubspec.yaml)
+- Versión: `2.9.0+20900` (pubspec.yaml)
 - Rama: `master`
 - Última release: `v2.8.1` (PDF de Pináculo completo)
 - Tags: `v2.2.2`, `v2.3.0`, `v2.4.1`, `v2.5.0`, `v2.5.1`, `v2.6.0`, `v2.7.0`, `v2.7.1`, `v2.7.2`, `v2.8.0`, `v2.8.1`

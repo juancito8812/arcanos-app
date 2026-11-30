@@ -83,4 +83,48 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField).first).controller?.text,
         'Maria Gonzalez');
   });
+
+  testWidgets('guardar desde la pantalla lo deja en la lista de guardados',
+      (tester) async {
+    await tester.runAsync(() async {
+      for (final fila in await DatabaseService.obtenerPinaculosGuardados()) {
+        await DatabaseService.eliminarPinaculoGuardado(fila['id'] as int);
+      }
+      await DatabaseService.guardarPerfil({
+        'nombre': 'Juancito Perez',
+        'fechaNacimiento': '1984-07-18',
+        'fechaCreacion': DateTime(2026, 1, 1).toIso8601String(),
+      });
+    });
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const MaterialApp(home: PinnaclesScreen()));
+      await Future.delayed(const Duration(milliseconds: 400));
+    });
+    await tester.pump();
+
+    expect(find.text('Pináculos guardados'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Ana Torres');
+    await tester.pump();
+
+    final boton = find.text('Guardar este Pináculo');
+    await tester.scrollUntilVisible(boton, 250,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(boton);
+    await tester.pump();
+
+    late List<Map<String, dynamic>> guardados;
+    await tester.runAsync(() async {
+      await Future.delayed(const Duration(milliseconds: 500));
+      guardados = await DatabaseService.obtenerPinaculosGuardados();
+    });
+    await tester.pump();
+
+    expect(guardados.length, 1);
+    expect(guardados.first['nombre'], 'Ana Torres');
+    expect(guardados.first['fechaNacimiento'], startsWith('1984-07-18'));
+    await tester.runAsync(() async {
+      await DatabaseService.eliminarPinaculoGuardado(guardados.first['id'] as int);
+    });
+  });
 }
