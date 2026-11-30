@@ -18,10 +18,10 @@ void main() {
     await f.writeAsBytes(pdf.bytes);
     // ignore: avoid_print
     print('paginas=${pdf.paginas} escala=${pdf.escala} bytes=${pdf.bytes.length} -> ${f.path}');
-    // Ya no es un resumen de 2 paginas: el cuadro, las 15 casillas y una
-    // ficha completa por numero.
-    expect(pdf.paginas, greaterThanOrEqualTo(3));
-    expect(pdf.bytes.length, greaterThan(20000));
+    // La línea principal A-D va a fondo (varias páginas) y el resto del rombo
+    // en filas de resumen: ya no hay tablas de reglas ni de las 15 casillas.
+    expect(pdf.paginas, greaterThanOrEqualTo(4));
+    expect(pdf.bytes.length, greaterThan(25000));
     expect(f.lengthSync(), pdf.bytes.length);
   });
 

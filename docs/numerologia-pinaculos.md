@@ -102,17 +102,23 @@ K=2  L=5  M=3   N=3   O=1
 `buildPinnaclesPdf` arma el informe con `pw.MultiPage`, sin tope de páginas
 (antes se forzaba a 2 con `_fitToPages` y el texto quedaba diminuto). Orden:
 
-1. Portada con el rombo completo, los cuatro hero (misión, pareja, ángel y
-   diablito) y el desglose base `A + B + C + D` con los retos K–N.
-2. **Tus 15 casillas**: tabla de A–O con número, qué es y dónde aparece.
-3. **Ficha por número** (una por cada número del cuadro): planeta, grupo,
-   palabra clave, punto débil, apariciones, el ángel y la voz del miedo, y las
-   listas completas de dones y sombras.
+1. Cabecera con el nombre del informe, la fecha y el rombo completo (A–O) con
+   una nota general: arriba (+) el ángel, abajo (−) la misma energía en sombra.
+2. **La línea principal · A, B, C, D** a fondo, una ficha por casilla: qué es
+   (A = karma · el mes, B = alma · el día, C = vidas pasadas · el año,
+   D = misión · la suma), dónde aparece, planeta, grupo, palabra clave, punto
+   débil, **el ángel** y **la voz del miedo**, y las listas completas de dones
+   y sombras. Si la casilla es maestra, se avisa de que arriba se conserva y
+   abajo vibra en su base.
+3. **El resto del rombo** en filas de resumen (letra, número y qué es).
 4. **Los retos, en palabras**, cómo se lee el informe y el cierre
    «en una frase» con misión, pareja, ángel, diablito y los cuatro retos.
 
+Ya **no** salen en el PDF las tres reglas del método ni la tabla «cómo se
+calcula cada una de las 15 casillas»: el detalle se reserva a A–D y el resto
+solo se resume.
+
 Reglas de maquetación aprendidas: los rótulos `Don:`/`Sombra:` del Excel se
-filtran con `_limpiarLista`; los hero llevan altura fija (si no, el Row no
-iguala cajas y `stretch` sin altura intrínseca rompe el layout); y **ninguna
+filtran con `_limpiarLista`; y **ninguna
 lista se agrupa en un `Column`** para que `MultiPage` las reparta: un bloque
 que no se puede partir se pinta encima del pie de página.
